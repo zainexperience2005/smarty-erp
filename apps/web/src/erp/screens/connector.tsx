@@ -310,7 +310,9 @@ function Access() {
               ),
               apps.length ? (
                 <span key="a" className="text-sm" title={apps.map((a) => `${a.clientName}: since ${when(a.since)}`).join("\n")}>
-                  {apps.map((a) => a.clientName).join(", ")}
+                  {Object.entries(apps.reduce<Record<string, number>>((m, a) => ((m[a.clientName] = (m[a.clientName] ?? 0) + 1), m), {}))
+                    .map(([name, n]) => (n > 1 ? `${name} (${n} sign-ins)` : name))
+                    .join(", ")}
                 </span>
               ) : (
                 <span key="a" className="text-sm text-muted-foreground">
