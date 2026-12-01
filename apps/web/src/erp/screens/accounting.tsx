@@ -222,7 +222,7 @@ function Banking({ S, statement }: { S: ErpData; statement: string | null }) {
       <PageHeader
         crumbs={[ACCOUNTING, { label: "Bank transactions" }]}
         title="Bank transactions"
-        description="Upload your bank statement, then categorise each line or match it to a recorded transaction."
+        description="Review imported bank lines, apply rules, and match payments to invoices or bills."
         actions={
           <>
             <Button variant="outline" size="lg" nativeButton={false} render={<Link href="/app/rules" />}>
@@ -241,12 +241,13 @@ function Banking({ S, statement }: { S: ErpData; statement: string | null }) {
       />
 
       <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-1" role="radiogroup" aria-label="Bank account" data-print="hide">
-        <BankCard label="All accounts" sub={`${S.statements.filter((s) => !matched.has(s.id)).length} to review`} value={banks.reduce((s, a) => s + ledgerSum(S, a.id), 0)} active={!bank} onClick={() => setBank("")} />
+        <BankCard label="All accounts" sub={`${banks.length} bank and card accounts`} review={S.statements.filter((s) => !matched.has(s.id)).length} value={banks.reduce((s, a) => s + ledgerSum(S, a.id), 0)} active={!bank} onClick={() => setBank("")} />
         {banks.map((a) => (
           <BankCard
             key={a.id}
             label={a.name}
-            sub={`${a.currency ?? "PKR"} · ${S.statements.filter((s) => s.bank === a.id && !matched.has(s.id)).length} to review`}
+            sub={`${a.id} · ${a.currency ?? "PKR"}${a.credit_card ? " · Credit card" : ""}`}
+            review={S.statements.filter((s) => s.bank === a.id && !matched.has(s.id)).length}
             value={ledgerSum(S, a.id)}
             active={bank === a.id}
             onClick={() => setBank(a.id)}
@@ -303,7 +304,13 @@ function Banking({ S, statement }: { S: ErpData; statement: string | null }) {
   );
 }
 
-function BankCard({ label, sub, value, active, onClick }: { label: string; sub: string; value: number; active: boolean; onClick: () => void }) {
+function BankCard({ label, sub, value, active, onClick, review }: { label: string; sub: string; value: number; active: boolean; onClick: () => void; review?: number }) {
+  const initials = label
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
   return (
     <button
       type="button"
@@ -311,14 +318,28 @@ function BankCard({ label, sub, value, active, onClick }: { label: string; sub: 
       aria-checked={active}
       onClick={onClick}
       className={cn(
-        "flex w-52 shrink-0 flex-col gap-1 rounded-xl border bg-card px-4 py-3 text-left shadow-xs outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring",
-        active && "border-foreground/50 ring-1 ring-foreground/30",
+        "flex w-72 shrink-0 flex-col gap-3 rounded-xl border bg-card p-4 text-left shadow-card outline-none transition-all duration-150 hover:-translate-y-px hover:border-primary/30 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring",
+        active && "border-primary ring-2 ring-primary/20",
       )}
     >
-      <span className="truncate text-sm font-semibold">{label}</span>
-      <span className="text-xs text-muted-foreground">Balance in Smarty</span>
-      <span className="text-lg font-bold tabular-nums">{money(value)}</span>
-      <span className="text-xs text-muted-foreground">{sub}</span>
+      <span className="flex items-start gap-3">
+        <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold", active ? "bg-primary text-primary-foreground" : "bg-accent text-primary")} aria-hidden>
+          {initials || "AL"}
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-sm font-semibold">{label}</span>
+          <span className="truncate text-xs text-muted-foreground">{sub}</span>
+        </span>
+        {review !== undefined && (
+          <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold", review ? "bg-accent text-accent-foreground" : "bg-success-soft text-success")}>
+            {review ? `${review} to review` : "All matched"}
+          </span>
+        )}
+      </span>
+      <span className="flex items-end justify-between gap-2 border-t pt-3">
+        <span className="text-xs text-muted-foreground">Book balance</span>
+        <span className={cn("text-lg font-bold tabular-nums", active && "text-primary")}>{money(value)}</span>
+      </span>
     </button>
   );
 }
@@ -327,6 +348,14 @@ function BankCard({ label, sub, value, active, onClick }: { label: string; sub: 
 
 type AccountRow = { a: Account; id: string; name: string; type: string; currency: string; balance: number };
 const ACCOUNT_TYPES = ["Bank", "Asset", "Liability", "Equity", "Revenue", "Expense"];
+const TYPE_TONE: Record<string, string> = {
+  Bank: "bg-accent text-accent-foreground",
+  Asset: "bg-accent text-accent-foreground",
+  Liability: "bg-warning-soft text-warning",
+  Equity: "bg-secondary text-foreground",
+  Revenue: "bg-success-soft text-success",
+  Expense: "bg-danger-soft text-destructive",
+};
 /** Liabilities, equity and revenue carry credit balances; show them positive like QBO. */
 export const naturalBalance = (a: Account, net: number) => (["Liability", "Equity", "Revenue"].includes(a.type) ? -net : net);
 
@@ -343,14 +372,19 @@ function ChartOfAccounts({ S }: { S: ErpData }) {
     const query = q.trim().toLowerCase();
     return S.accounts
       .filter((a) => (type === "all" || a.type === type) && (!query || `${a.id} ${a.name} ${a.type}`.toLowerCase().includes(query)))
-      .map((a) => ({ a, id: a.id, name: a.name, type: a.credit_card ? "Credit card" : a.type, currency: a.currency ?? "PKR reporting", balance: naturalBalance(a, ledgerSum(S, a.id)) }));
+      .map((a) => ({ a, id: a.id, name: a.name, type: a.credit_card ? "Credit card" : a.type, currency: a.currency ?? "PKR reporting", balance: naturalBalance(a, ledgerSum(S, a.id)) }))
+      .sort((x, y) => ACCOUNT_TYPES.indexOf(x.a.type) - ACCOUNT_TYPES.indexOf(y.a.type) || x.id.localeCompare(y.id));
   }, [S, type, q]);
   const columns = useMemo(() => {
     const col = kitColumns<AccountRow>();
     return [
-      col.accessor("id", { header: "Code", sortFn: "alphanumeric", meta: { label: "Code", className: "w-24" }, cell: (c) => <span className="font-mono text-[13px]">{c.getValue()}</span> }),
+      col.accessor("id", { header: "Code", sortFn: "alphanumeric", meta: { label: "Code", className: "w-24" }, cell: (c) => <span className="font-mono text-[13px] text-primary">{c.getValue()}</span> }),
       col.accessor("name", { header: "Name", meta: { label: "Name" }, cell: (c) => <span className="font-medium">{c.getValue()}{!c.row.original.a.active && <span className="ml-2 text-xs text-muted-foreground">(inactive)</span>}</span> }),
-      col.accessor("type", { header: "Account type", meta: { label: "Account type" } }),
+      col.accessor("type", {
+        header: "Account type",
+        meta: { label: "Account type" },
+        cell: (c) => <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", TYPE_TONE[c.row.original.a.type] ?? "bg-secondary text-muted-foreground")}>{c.getValue()}</span>,
+      }),
       col.accessor("currency", { header: "Currency", meta: { label: "Currency" } }),
       col.accessor("balance", { header: "Balance (PKR)", sortFn: "basic", meta: { align: "right", label: "Balance" }, cell: (c) => <MoneyCell minor={c.getValue()} showCurrency={false} /> }),
       col.display({
@@ -372,7 +406,7 @@ function ChartOfAccounts({ S }: { S: ErpData }) {
       <PageHeader
         crumbs={[ACCOUNTING, { label: "Chart of accounts" }]}
         title="Chart of accounts"
-        description="The accounts that organise your finances. Balances are posted ledger totals in PKR."
+        description="General ledger accounts grouped by financial statement classification. Balances are posted totals in PKR."
         primary={
           <Button size="lg" onClick={() => dialog("New account", <AccountForm />, { size: "sm" })}>
             <Plus aria-hidden /> New account

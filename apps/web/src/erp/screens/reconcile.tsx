@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ChevronDown, Printer, Scale, Search } from "lucide-react";
+import { Check, ChevronDown, Printer, Scale, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -319,28 +319,31 @@ function Workspace({ S, r, account }: { S: ErpData; r: Reconciliation; account: 
         }
       />
 
-      <section className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-[1fr_2fr_1fr]" aria-label="Reconciliation summary">
-        <Stat label="Statement ending balance" value={r.ending} />
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-card p-4">
-          <Stat bare label="Beginning balance" value={r.beginning} />
-          <span aria-hidden className="text-muted-foreground">
-            −
-          </span>
-          <Stat bare label={`${totals.decreaseCount} ${labels.decrease.toLowerCase()}`} value={totals.decrease} />
-          <span aria-hidden className="text-muted-foreground">
-            +
-          </span>
-          <Stat bare label={`${totals.increaseCount} ${labels.increase.toLowerCase()}`} value={totals.increase} />
-          <span aria-hidden className="text-muted-foreground">
-            =
-          </span>
-          <Stat bare label="Cleared balance" value={totals.clearedBalance} />
+      <section className="grid gap-4 md:grid-cols-3" aria-label="Reconciliation summary">
+        <div className="flex flex-col gap-1 rounded-xl border bg-card p-5 shadow-card">
+          <span className="text-[13px] font-medium text-muted-foreground">Statement ending balance</span>
+          <span className="text-2xl font-bold tracking-tight tabular-nums">{fmt(r.ending)}</span>
+          <span className="text-xs text-muted-foreground">Beginning {fmt(r.beginning)}</span>
         </div>
-        <div className={cn("flex flex-col justify-center bg-card p-4", totals.difference === 0 && "bg-emerald-50 dark:bg-emerald-950/40")}>
-          <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Difference</span>
-          <span className={cn("text-2xl font-bold tabular-nums", totals.difference === 0 ? "text-emerald-700 dark:text-emerald-400" : "text-foreground")} aria-live="polite">
-            {fmt(totals.difference)}
+        <div className="flex flex-col gap-1 rounded-xl border bg-card p-5 shadow-card">
+          <span className="text-[13px] font-medium text-muted-foreground">Cleared balance</span>
+          <span className="text-2xl font-bold tracking-tight tabular-nums">{fmt(totals.clearedBalance)}</span>
+          <span className="text-xs text-muted-foreground">
+            {totals.increaseCount} {labels.increase.toLowerCase()} {fmt(totals.increase)} · {totals.decreaseCount} {labels.decrease.toLowerCase()} {fmt(totals.decrease)}
           </span>
+        </div>
+        <div className={cn("flex items-center justify-between gap-3 rounded-xl border p-5 shadow-card", totals.difference === 0 ? "border-success/30 bg-success-soft" : "bg-card")}>
+          <div className="flex flex-col gap-1">
+            <span className={cn("text-[13px] font-medium", totals.difference === 0 ? "text-success" : "text-muted-foreground")}>Difference</span>
+            <span className={cn("text-2xl font-bold tracking-tight tabular-nums", totals.difference === 0 ? "text-success" : "text-destructive")} aria-live="polite">
+              {fmt(totals.difference)}
+            </span>
+          </div>
+          {totals.difference === 0 && (
+            <span className="flex size-9 items-center justify-center rounded-full bg-success text-white" aria-hidden>
+              <Check className="size-5" />
+            </span>
+          )}
         </div>
       </section>
 
@@ -358,7 +361,7 @@ function Workspace({ S, r, account }: { S: ErpData; r: Reconciliation; account: 
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border bg-card">
+      <div className="overflow-x-auto rounded-xl border bg-card shadow-card">
         <Table>
           <TableHeader>
             <TableRow>

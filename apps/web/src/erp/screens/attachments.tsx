@@ -182,6 +182,7 @@ function Attachments({ S }: { S: ErpData }) {
     ];
   }, [S, dialog, mutate, remove, router, view]);
   const table = useDataTable({ data: rows, columns, getRowId: (r) => r.a.id, pageSize: 50 });
+  const [layout, setLayout] = useState<"cards" | "table">("cards");
 
   return (
     <ScreenFrame>
@@ -220,6 +221,53 @@ function Attachments({ S }: { S: ErpData }) {
           <Input aria-label="Search files" placeholder="Search files" value={q} onChange={(e) => setQ(e.target.value)} className="w-44 pl-8 sm:w-56" />
         </div>
       </FilterBar>
+      <div className="flex justify-end" data-print="hide">
+        <div className="inline-flex rounded-lg border bg-card p-0.5 shadow-xs" role="radiogroup" aria-label="View">
+          {(["cards", "table"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={layout === v}
+              onClick={() => setLayout(v)}
+              className={"rounded-md px-3 py-1 text-xs font-semibold transition-colors " + (layout === v ? "bg-accent text-primary" : "text-muted-foreground hover:text-foreground")}
+            >
+              {v === "cards" ? "Cards" : "Table"}
+            </button>
+          ))}
+        </div>
+      </div>
+      {layout === "cards" && rows.length > 0 ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {rows.map(({ a, linked, uploaded, size }) => (
+            <div key={a.id} className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-card transition-shadow hover:shadow-md">
+              <a href={attachmentUrl(a.id)} target="_blank" rel="noreferrer" className="flex flex-col gap-2 rounded-lg border bg-muted/40 p-4 outline-none hover:border-primary/30 focus-visible:ring-2 focus-visible:ring-ring">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+                    {a.content_type === "application/pdf" ? <FileText className="size-3.5" aria-hidden /> : <ImageIcon className="size-3.5" aria-hidden />}
+                    {a.content_type === "application/pdf" ? "PDF" : "IMAGE"} · {formatBytes(size)}
+                  </span>
+                  <span className={"rounded-full px-2 py-0.5 text-[11px] font-semibold " + (a.document ? "bg-success-soft text-success" : "bg-warning-soft text-warning")}>{a.document ? "Linked" : "For review"}</span>
+                </span>
+                <span className="truncate text-base font-semibold">{a.name}</span>
+                <span className="text-xs text-muted-foreground">Uploaded {uploaded}</span>
+              </a>
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <span className="truncate text-muted-foreground">{a.document ? `Linked to ${linked}` : "Not attached yet"}</span>
+                {a.document ? (
+                  <button type="button" className="shrink-0 font-medium text-primary hover:underline" onClick={() => view(a.document!)}>
+                    View
+                  </button>
+                ) : (
+                  <button type="button" className="shrink-0 font-medium text-primary hover:underline" onClick={() => router.push(`${newTxnPath("Expense")}?attachment=${encodeURIComponent(a.id)}`)}>
+                    Create expense
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
       <DataTable
         table={table}
         empty={
@@ -237,6 +285,7 @@ function Attachments({ S }: { S: ErpData }) {
           </Empty>
         }
       />
+      )}
     </ScreenFrame>
   );
 }
