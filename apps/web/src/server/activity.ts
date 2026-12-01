@@ -96,12 +96,12 @@ export async function recordLogin(input: { userId: string; method: LoginMethod; 
     const place = placeFrom(input.headers);
     // Is this device/place combination new for this user (last 90 days)?
     const seen = await pool.query(
-      "SELECT 1 FROM login_events WHERE user_id=$1 AND device=$2 AND COALESCE(country,'')=COALESCE($3,'') AND created > now() - interval '90 days' LIMIT 1",
+      "SELECT 1 FROM public.login_events WHERE user_id=$1 AND device=$2 AND COALESCE(country,'')=COALESCE($3,'') AND created > now() - interval '90 days' LIMIT 1",
       [input.userId, device, place.country],
     );
-    const first = await pool.query("SELECT 1 FROM login_events WHERE user_id=$1 LIMIT 1", [input.userId]);
+    const first = await pool.query("SELECT 1 FROM public.login_events WHERE user_id=$1 LIMIT 1", [input.userId]);
     await pool.query(
-      "INSERT INTO login_events(id,user_id,method,device,user_agent,ip,city,region,country) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+      "INSERT INTO public.login_events(id,user_id,method,device,user_agent,ip,city,region,country) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",
       [crypto.randomUUID(), input.userId, input.method, device, input.userAgent ?? null, input.ip ?? null, place.city, place.region, place.country],
     );
     if (!seen.rowCount && first.rowCount) {
@@ -118,13 +118,13 @@ export async function recordLogin(input: { userId: string; method: LoginMethod; 
 }
 
 export async function loginHistory(userId: string, limit = 15): Promise<LoginEvent[]> {
-  const { rows } = await getPool().query("SELECT * FROM login_events WHERE user_id=$1 ORDER BY created DESC LIMIT $2", [userId, limit]);
+  const { rows } = await getPool().query("SELECT * FROM public.login_events WHERE user_id=$1 ORDER BY created DESC LIMIT $2", [userId, limit]);
   return rows.map(toEvent);
 }
 
 /** Latest sign-in per user, for the Users tab. */
 export async function lastLogins(): Promise<Map<string, LoginEvent>> {
-  const { rows } = await getPool().query("SELECT DISTINCT ON (user_id) * FROM login_events ORDER BY user_id, created DESC");
+  const { rows } = await getPool().query("SELECT DISTINCT ON (user_id) * FROM public.login_events ORDER BY user_id, created DESC");
   return new Map(rows.map((r) => [r.user_id as string, toEvent(r)]));
 }
 
