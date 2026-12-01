@@ -5,7 +5,7 @@ import { getPool } from "./db";
 // ── Devices & places ──────────────────────────────────────────────────────────────────
 
 export type LoginMethod = "google" | "desktop" | string;
-export const METHOD_LABEL: Record<string, string> = { google: "Google (web)", desktop: "Google via Mac app" };
+export const METHOD_LABEL: Record<string, string> = { google: "Google (web)", desktop: "Google via desktop app" };
 
 /** "Chrome on macOS", "Safari on iPhone", "Smarty ERP for Mac" … from a user-agent string. */
 export function describeDevice(ua: string | null | undefined): string {
