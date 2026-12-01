@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionUser } from "@/server/auth";
 import { checkAuthorize, consentToken, issueCode, OAuthError, type AuthorizeRequest } from "@/server/mcp/oauth";
+import { origin } from "@/server/mcp/urls";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -23,10 +24,12 @@ const errorPage = (e: unknown) => {
   return page("Cannot connect", `<h1>Cannot connect</h1><p>${esc(msg)}</p>`, 400);
 };
 
-function redirectWith(req: AuthorizeRequest, params: Record<string, string>) {
+function redirectWith(req: AuthorizeRequest, params: Record<string, string>, issuer: string) {
   const url = new URL(req.redirectUri);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   if (req.state) url.searchParams.set("state", req.state);
+  // RFC 9207: tells the client which server issued the code (ChatGPT checks it).
+  url.searchParams.set("iss", issuer);
   return NextResponse.redirect(url.toString(), 302);
 }
 
@@ -74,9 +77,9 @@ export async function POST(req: NextRequest) {
     const user = await getSessionUser(req.headers);
     if (!user) return page("Signed out", "<h1>You are signed out</h1><p>Sign in to Smarty ERP and connect again.</p>", 401);
     if (form.get("consent") !== consentToken(user.id, ar)) return page("Cannot connect", "<h1>Cannot connect</h1><p>This approval form expired. Start connecting again.</p>", 403);
-    if (form.get("decision") !== "allow") return redirectWith(ar, { error: "access_denied" });
+    if (form.get("decision") !== "allow") return redirectWith(ar, { error: "access_denied" }, origin(req));
     const code = await issueCode(user.id, ar);
-    return redirectWith(ar, { code });
+    return redirectWith(ar, { code }, origin(req));
   } catch (e) {
     return errorPage(e);
   }

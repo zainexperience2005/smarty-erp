@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Laptop, MonitorDown, Puzzle } from "lucide-react";
+import { Bot, Download, Laptop, MonitorDown, Puzzle } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
@@ -29,9 +29,17 @@ const DOWNLOADS = [
     icon: Puzzle,
     tone: "bg-success-soft text-success",
   },
+  {
+    href: "/downloads/Smarty-ERP-ChatGPT-connector.zip",
+    file: "Smarty-ERP-ChatGPT-connector.zip",
+    title: "ChatGPT connector",
+    body: "Setup steps and project instructions to connect Smarty ERP to ChatGPT (Developer mode).",
+    icon: Bot,
+    tone: "bg-warning-soft text-warning",
+  },
 ] as const;
 
-/** Icon-rail Downloads button: the Windows and Mac apps and the Claude plugin. */
+/** Icon-rail Downloads button: the Windows and Mac apps, the Claude plugin and the ChatGPT connector kit. */
 export function DownloadsMenu() {
   return (
     <Popover>

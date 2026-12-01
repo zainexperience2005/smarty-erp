@@ -18,6 +18,7 @@ When someone asks you to "follow SETUP.md", work through the steps **in order**.
 | Database | Neon Postgres | One schema per company, auth tables in `public` |
 | Claude connector | `apps/web/src/app/api/mcp` | `https://<name>.vercel.app/api/mcp` (OAuth through the ERP sign-in) |
 | Claude plugin | `claude-plugin/smarty-erp` | Zip served at `/downloads/Smarty-ERP-Claude-plugin.zip` |
+| ChatGPT connector kit | `chatgpt-plugin/smarty-erp` | Zip served at `/downloads/Smarty-ERP-ChatGPT-connector.zip` (setup steps + project instructions) |
 | Windows app | `apps/desktop` (Tauri 2) | Built by GitHub Actions, served at `/downloads/Smarty-ERP-Windows-Setup.exe` |
 | Background jobs | Inngest (`/api/inngest`) | Recurring transactions, AI briefings, budget checks |
 
@@ -94,7 +95,7 @@ SEED_DATABASE_URL="$DATABASE_URL" SEED_ALLOW_REMOTE=1 npm run db:seed
 node scripts/configure-url.mjs https://<name>.vercel.app
 git add -A && git commit -m "Configure deployment URL" && git push
 ```
-This updates `apps/desktop` (the URL the app opens) and `claude-plugin/smarty-erp` (connector URL and skills), and rebuilds `apps/web/public/downloads/Smarty-ERP-Claude-plugin.zip`. The push also starts the Windows build (step 6.3).
+This updates `apps/desktop` (the URL the app opens) `claude-plugin/smarty-erp` (connector URL and skills) and `chatgpt-plugin/smarty-erp`, and rebuilds both download zips in `apps/web/public/downloads/`. The push also starts the Windows build (step 6.3).
 
 ## 10. Vercel
 1. Import the GitHub repo **(user, or CLI)**: https://vercel.com/new. Set the project name to `<name>`, **Root Directory** to `apps/web` and the framework to Next.js. Don't deploy before the env vars are set. If it deploys anyway, redeploy after step 10.3.
