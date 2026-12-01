@@ -4,7 +4,7 @@ import { Users, UserCog, FolderKanban, ChartColumn, Contact, HandCoins, House, L
  * One navigation config for the icon rail and the app sidebar (CLAUDE.md §3.2 / §4).
  * Paths are under /app and must exist in routes.ts.
  */
-export type NavItem = { label: string; path: string; /** Shown to owners only (admin pages). */ owner?: true };
+export type NavItem = { label: string; path: string; /** Shown to owners only (admin pages). */ owner?: true; /** Shown to the CEO only. */ ceo?: true };
 export type NavApp = {
   id: string;
   label: string;
@@ -134,6 +134,8 @@ export const NAV: NavApp[] = [
       { label: "Roles & access", path: "users/roles", owner: true },
       { label: "Sign-in requests", path: "users/requests", owner: true },
       { label: "Sign-in activity", path: "users/activity", owner: true },
+      { label: "Connector access", path: "settings/connector", owner: true, ceo: true },
+      { label: "Connector audit log", path: "settings/connector-log", owner: true, ceo: true },
     ],
   },
   {

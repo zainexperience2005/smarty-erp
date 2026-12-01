@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { useErp } from "../lib/api";
 import { txnForType } from "../lib/txn";
 import { NAV, navPathFor, type NavApp } from "./nav-config";
+import { useCompanies } from "./company-switcher";
 
 /**
  * Which apps and pages the company uses (Settings › Apps, owners only). Hidden apps and pages
@@ -16,11 +17,11 @@ export type Visibility = { hiddenApps?: string[]; hiddenPages?: string[] };
 /** The pages that can be switched off (every sidebar page, once; owner-only admin pages always stay). */
 export const TOGGLEABLE_PAGES = [...new Set(NAV.flatMap((a) => a.items.filter((i) => !i.owner).map((i) => i.path)))];
 
-export function visibleNav(v: Visibility, isOwner = false): NavApp[] {
+export function visibleNav(v: Visibility, isOwner = false, isCeo = false): NavApp[] {
   const apps = new Set(v.hiddenApps ?? []);
   const pages = new Set(v.hiddenPages ?? []);
   return NAV.filter((a) => !apps.has(a.id))
-    .map((a) => ({ ...a, items: a.items.filter((i) => !pages.has(i.path) && (!i.owner || isOwner)) }))
+    .map((a) => ({ ...a, items: a.items.filter((i) => !pages.has(i.path) && (!i.owner || isOwner) && (!i.ceo || isCeo)) }))
     .filter((a) => a.items.length > 0);
 }
 
@@ -44,8 +45,9 @@ export function useVisibility() {
   const hiddenApps = S?.config.hiddenApps;
   const hiddenPages = S?.config.hiddenPages;
   const isOwner = S?.currentUser.isOwner === true;
+  const isCeo = useCompanies().data?.globalRole === "ceo";
   return useMemo(() => {
     const v: Visibility = { hiddenApps, hiddenPages };
-    return { v, nav: visibleNav(v, isOwner), off: (path: string) => isPathOff(v, path) };
-  }, [hiddenApps, hiddenPages, isOwner]);
+    return { v, nav: visibleNav(v, isOwner, isCeo), off: (path: string) => isPathOff(v, path) };
+  }, [hiddenApps, hiddenPages, isOwner, isCeo]);
 }

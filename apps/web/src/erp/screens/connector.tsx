@@ -87,7 +87,7 @@ export function ConnectorScreen({ tab }: { tab: "access" | "log" }) {
   return (
     <ScreenFrame>
       <PageHeader
-        crumbs={[{ label: "Settings", href: "/app/settings/company" }, { label: "Connector" }]}
+        crumbs={[{ label: "Users", href: "/app/users" }, { label: tab === "log" ? "Connector audit log" : "Connector access" }]}
         title="Connector settings"
         description="Control what each person can do in Smarty ERP through the Claude connector, and see every call it made."
       />
