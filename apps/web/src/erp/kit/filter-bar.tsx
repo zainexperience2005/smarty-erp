@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { Children, useState, type ReactNode } from "react";
 import { Calendar, ChevronDown, Download, Filter, Printer } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -167,8 +167,10 @@ export function FilterBar({
   /** Usually <ColumnSettings table={table} />. */
   settings?: ReactNode;
 }) {
+  // Only icons (no filters): a slim right-aligned strip instead of an empty card.
+  const bare = Children.toArray(children).length === 0;
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3 shadow-card" role="toolbar" aria-label="Filters">
+    <div className={cn("flex flex-wrap items-center gap-2", bare ? "-mt-2 -mb-1" : "rounded-xl border bg-card p-3 shadow-card")} role="toolbar" aria-label="Filters">
       {children}
       <div className="ml-auto flex items-center gap-0.5">
         {onExport && (
