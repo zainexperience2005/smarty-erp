@@ -148,12 +148,19 @@ function Rules({ S }: { S: ErpData }) {
       }),
       col.accessor("bank", { header: "Applied to", meta: { label: "Applied to" } }),
       col.accessor("conditions", { header: "Conditions", meta: { label: "Conditions", className: "max-w-80 whitespace-normal" } }),
-      col.accessor("category", { header: "Category", meta: { label: "Category" } }),
+      col.accessor("category", { header: "Category", meta: { label: "Category" }, cell: (c) => <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">{c.getValue()}</span> }),
       col.display({
         id: "auto",
         header: "Auto-add",
         meta: { label: "Auto-add" },
-        cell: ({ row }) => (row.original.rule.auto ? <StatusBadge status="Auto-add" /> : <span className="text-muted-foreground">Suggest</span>),
+        cell: ({ row }) => (
+          <span className="inline-flex items-center gap-2" title={row.original.rule.auto ? "Categorises automatically on import" : "Suggests the category in For review"}>
+            <span aria-hidden className={"relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors " + (row.original.rule.auto ? "bg-primary" : "bg-input")}>
+              <span className={"absolute top-0.5 size-4 rounded-full bg-white shadow-sm transition-all " + (row.original.rule.auto ? "left-[18px]" : "left-0.5")} />
+            </span>
+            <span className="text-xs text-muted-foreground">{row.original.rule.auto ? "Auto-add" : "Suggest"}</span>
+          </span>
+        ),
       }),
       col.accessor("pending", { header: "For review", sortFn: "basic", meta: { label: "Matching lines For review", align: "right" } }),
       col.accessor("status", { header: "Status", meta: { label: "Status" }, cell: (c) => <StatusBadge status={c.getValue()} /> }),

@@ -172,7 +172,7 @@ export function TxnList(p: TxnListProps) {
     const list: KitColumn<Row>[] = [
       col.accessor("date", { header: "Date", sortFn: "text", meta: { label: "Date", className: "w-28" } }),
       col.accessor("type", { header: "Type", meta: { label: "Type" } }),
-      col.accessor("number", { header: "No.", sortFn: "alphanumeric", meta: { label: "No." }, cell: (c) => <span className="font-medium">{c.getValue()}</span> }),
+      col.accessor("number", { header: "No.", sortFn: "alphanumeric", meta: { label: "No." }, cell: (c) => <span className="font-mono text-[13px] font-medium text-primary">{c.getValue()}</span> }),
     ];
     if (!p.party) list.push(col.accessor("party", { header: p.partyLabel ?? "Payee", meta: { label: p.partyLabel ?? "Payee" } }));
     list.push(

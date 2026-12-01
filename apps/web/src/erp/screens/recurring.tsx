@@ -164,7 +164,16 @@ function Recurring({ S }: { S: ErpData }) {
         ),
       }),
       col.display({ id: "mode", header: "Type", meta: { label: "Type" }, cell: ({ row }) => RECURRING_MODES.find(([m]) => m === row.original.t.mode)?.[1] }),
-      col.accessor("type", { id: "txn", header: "Transaction type", meta: { label: "Transaction type" } }),
+      col.accessor("type", {
+        id: "txn",
+        header: "Transaction type",
+        meta: { label: "Transaction type" },
+        cell: (c) => {
+          const t = String(c.getValue());
+          const tone = /bill|expense|cheque|card/i.test(t) ? "bg-warning-soft text-warning" : /receipt|deposit|invoice/i.test(t) ? "bg-success-soft text-success" : "bg-accent text-accent-foreground";
+          return <span className={"rounded-full px-2.5 py-0.5 text-xs font-semibold " + tone}>{t}</span>;
+        },
+      }),
       col.accessor("schedule", { header: "Interval", meta: { label: "Interval" } }),
       col.accessor("last", { header: "Previous date", sortFn: "text", meta: { label: "Previous date" } }),
       col.accessor("next", { header: "Next date", sortFn: "text", meta: { label: "Next date" } }),
