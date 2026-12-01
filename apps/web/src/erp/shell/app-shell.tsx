@@ -62,10 +62,10 @@ function RoutedRail() {
   return <IconRail path={useAppPath()} />;
 }
 
-function RoutedSidebar() {
+function RoutedSidebar({ companyName }: { companyName?: string }) {
   const path = useAppPath();
   // Remount on navigation so the open group follows the current page.
-  return <AppSidebar key={path.split("/")[0]} path={path} />;
+  return <AppSidebar key={path.split("/")[0]} path={path} companyName={companyName} />;
 }
 
 function PageTransition({ children }: { children: ReactNode }) {
@@ -79,14 +79,14 @@ function PageTransition({ children }: { children: ReactNode }) {
 
 function Frame({ core, children }: { core?: Core; children: ReactNode }) {
   return (
-    <SidebarProvider className="app-shell" style={{ "--rail-width": "4.5rem", "--sidebar-width": "13.5rem" } as CSSProperties}>
+    <SidebarProvider className="app-shell" style={{ "--rail-width": "4.5rem", "--sidebar-width": "14.5rem" } as CSSProperties}>
       <div aria-hidden data-rail-spacer className="hidden w-(--rail-width) shrink-0 md:block" />
       {/* Fallbacks are the same components with nothing highlighted, so the static shell has no layout shift. */}
       <Suspense fallback={<IconRail />}>
         <RoutedRail />
       </Suspense>
-      <Suspense fallback={<AppSidebar />}>
-        <RoutedSidebar />
+      <Suspense fallback={<AppSidebar companyName={core?.config.name} />}>
+        <RoutedSidebar companyName={core?.config.name} />
       </Suspense>
       <SidebarInset className="min-w-0 bg-background">
         <TopBar core={core} />

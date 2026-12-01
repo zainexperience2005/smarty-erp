@@ -49,7 +49,7 @@ export function TopBar({ core }: { core?: Core }) {
   };
 
   return (
-    <div data-topbar className="sticky top-0 z-10 flex h-[52px] shrink-0 items-center gap-2 border-b bg-card px-3 md:px-4">
+    <div data-topbar className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-3 border-b bg-card/85 px-3 backdrop-blur supports-[backdrop-filter]:bg-card/70 md:px-6">
       {(isMobile || !sidebarOpen) && (
         <button type="button" className={iconBtn} onClick={toggleSidebar} aria-label="Show menu">
           <PanelLeft className="size-[18px]" aria-hidden />
@@ -60,7 +60,7 @@ export function TopBar({ core }: { core?: Core }) {
       <button
         type="button"
         onClick={() => setSearching(true)}
-        className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-input bg-background px-3 text-left text-sm text-muted-foreground outline-none transition-colors hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring md:max-w-xl"
+        className="ml-auto flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-border bg-secondary/70 px-3 text-left text-sm text-muted-foreground outline-none transition-colors hover:border-primary/30 hover:bg-card focus-visible:ring-2 focus-visible:ring-ring md:max-w-sm"
       >
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="truncate">Navigate. Find transactions, contacts, reports and more.</span>
@@ -72,7 +72,7 @@ export function TopBar({ core }: { core?: Core }) {
         <span className="sr-only">Create</span>
       </CreateMenu>
 
-      <div className="ml-auto flex items-center gap-0.5">
+      <div className="flex items-center gap-0.5">
         <button type="button" className={iconBtn} onClick={() => showTasks()} aria-label="Open Tasks" title="Tasks"><ListChecks className="size-[18px]" aria-hidden /></button>
         <button type="button" className={iconBtn} onClick={() => assistant.open()} aria-label="Open Smarty Assistant" title="Smarty Assistant">
           <Sparkles className="size-[18px]" aria-hidden />

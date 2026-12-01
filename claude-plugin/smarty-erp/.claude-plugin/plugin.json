@@ -1,0 +1,8 @@
+{
+  "name": "smarty-erp",
+  "version": "1.0.0",
+  "description": "Connects Claude to Smarty ERP: read reports, transactions, contacts and records across your companies, and create, update or delete records with your approval.",
+  "author": { "name": "Smarty ERP" },
+  "homepage": "https://smarty-erp-zain.vercel.app",
+  "keywords": ["erp", "accounting", "finance", "pkr"]
+}

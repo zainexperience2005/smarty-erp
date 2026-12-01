@@ -35,7 +35,7 @@ export function SimpleTable({
   const hide = (i: number) => (noPrint[i] ? "hide" : undefined);
   const cell = (i: number) => cn(c[i]?.align === "right" && "text-right tabular-nums", c[i]?.className, dense ? "py-1.5" : "py-2.5");
   return (
-    <div className={cn("overflow-hidden rounded-lg border bg-card", noPrint.filter((x) => !x).length > 7 && "print-landscape", className)}>
+    <div className={cn("overflow-hidden rounded-xl border bg-card shadow-card", noPrint.filter((x) => !x).length > 7 && "print-landscape", className)}>
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/50 hover:bg-muted/50">

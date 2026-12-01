@@ -10,7 +10,6 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
@@ -40,7 +39,7 @@ function usePrefetchRoute() {
  * QBO-style "All apps" sidebar: one collapsible group per app, built from NAV.
  * `path` is the current /app path ("" while the URL is not known yet, e.g. in the static App Shell).
  */
-export function AppSidebar({ path = "" }: { path?: string }) {
+export function AppSidebar({ path = "", companyName }: { path?: string; companyName?: string }) {
   const router = useRouter();
   const warm = usePrefetchRoute();
   const { isMobile, setOpenMobile, toggleSidebar } = useSidebar();
@@ -63,8 +62,19 @@ export function AppSidebar({ path = "" }: { path?: string }) {
 
   return (
     <Sidebar collapsible="offcanvas">
-      <SidebarHeader className="px-3 pt-4 pb-1">
-        <span className="text-[11px] font-semibold tracking-wider text-muted-foreground">ALL APPS</span>
+      <SidebarHeader className="flex-row items-center justify-between gap-2 px-4 pt-4 pb-2">
+        <span className="flex min-w-0 flex-col leading-tight">
+          <span className="truncate text-[15px] font-semibold text-foreground">Smarty ERP</span>
+          <span className="truncate text-xs text-muted-foreground">{companyName ?? "Workspace"}</span>
+        </span>
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          aria-label="Collapse menu"
+          className="hidden size-8 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:inline-flex"
+        >
+          <PanelLeft className="size-4" aria-hidden />
+        </button>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup className="py-1">
@@ -72,10 +82,10 @@ export function AppSidebar({ path = "" }: { path?: string }) {
             <SidebarMenuItem>
               <SidebarMenuButton
                 isActive={path === HOME.path}
-                className="data-active:font-semibold"
+                className="h-10 rounded-lg data-active:font-semibold"
                 render={<Link href="/app/homepage" onClick={navigated} onMouseEnter={() => warm(HOME.path)} />}
               >
-                <AppTile icon={HOME.icon} tone="bg-secondary text-foreground" />
+                <AppTile icon={HOME.icon} tone="" />
                 <span>{HOME.label}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -90,7 +100,7 @@ export function AppSidebar({ path = "" }: { path?: string }) {
                 <Collapsible key={app.id} open={isOpen} onOpenChange={(o) => openApp(app, o)} render={<SidebarMenuItem />}>
                   <CollapsibleTrigger
                     render={
-                      <SidebarMenuButton className={cn("font-medium", current?.id === app.id && "font-semibold")}>
+                      <SidebarMenuButton className={cn("h-10 rounded-lg font-medium", current?.id === app.id && "bg-sidebar-accent font-semibold text-sidebar-accent-foreground")}>
                         <AppTile icon={app.icon} tone={app.tone} />
                         <span>{app.label}</span>
                         <ChevronRight className={cn("ml-auto transition-transform duration-200", isOpen && "rotate-90")} aria-hidden />
@@ -105,7 +115,7 @@ export function AppSidebar({ path = "" }: { path?: string }) {
                           <SidebarMenuSubItem key={item.path}>
                             <SidebarMenuSubButton
                               isActive={active}
-                              className="h-8 data-active:font-semibold"
+                              className="h-8 rounded-md data-active:font-semibold data-active:text-primary"
                               render={
                                 <Link
                                   href={`/app/${item.path}`}
@@ -129,23 +139,15 @@ export function AppSidebar({ path = "" }: { path?: string }) {
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="hidden border-t border-sidebar-border md:flex">
-        <button
-          type="button"
-          onClick={toggleSidebar}
-          className="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs text-muted-foreground outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <PanelLeft className="size-4" aria-hidden /> Collapse menu
-        </button>
-      </SidebarFooter>
     </Sidebar>
   );
 }
 
-function AppTile({ icon: Icon, tone }: { icon: React.ComponentType<{ className?: string }>; tone: string }) {
+/** App icon (Stitch: plain line icon, indigo when the app is active). `tone` is kept for the nav config. */
+function AppTile({ icon: Icon }: { icon: React.ComponentType<{ className?: string }>; tone: string }) {
   return (
-    <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-md", tone)} aria-hidden>
-      <Icon className="size-3.5" />
+    <span className="flex size-6 shrink-0 items-center justify-center text-muted-foreground group-data-active/menu-button:text-primary [[data-active]_&]:text-primary" aria-hidden>
+      <Icon className="size-[18px]" />
     </span>
   );
 }

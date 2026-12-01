@@ -22,6 +22,14 @@ export type CompanyRole = "ceo" | "accountant" | "admin" | "member";
 export type CompaniesInfo = { current: string | null; role: CompanyRole | null; globalRole: "ceo" | "accountant" | null; companies: { id: string; name: string; role: CompanyRole }[] };
 export const ROLE_NAME: Record<CompanyRole, string> = { ceo: "CEO", accountant: "Chartered Accountant", admin: "Admin", member: "Member" };
 
+export const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("") || "?";
+
 export const companiesKey = ["companies"] as const;
 export function useCompanies() {
   return useQuery({
@@ -57,15 +65,18 @@ export function CompanySwitcher({ fallbackName }: { fallbackName?: string }) {
   const name = current?.name ?? fallbackName ?? "Company";
   const multi = (data?.companies.length ?? 0) > 1 || !!data?.globalRole;
   if (!multi)
-    return <span className="mr-2 hidden truncate font-semibold sm:inline">{name}</span>;
+    return (
+      <span className="hidden items-center gap-2.5 sm:flex">
+        <span className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-brand-teal text-[11px] font-bold text-white">{initialsOf(name)}</span>
+        <span className="truncate font-semibold">{name}</span>
+      </span>
+    );
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="mr-1 flex max-w-[44vw] items-center gap-2 rounded-lg px-2 py-1.5 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:max-w-64">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-[11px] font-bold text-primary-foreground">{name.slice(0, 2).toUpperCase()}</span>
-        <span className="flex min-w-0 flex-col leading-tight">
-          <span className="truncate text-sm font-semibold">{name}</span>
-          {data?.role && <span className="truncate text-[11px] text-muted-foreground">{ROLE_NAME[data.role]}</span>}
-        </span>
+      <DropdownMenuTrigger className="flex h-11 max-w-[52vw] items-center gap-2.5 rounded-xl border bg-card py-1.5 pr-2.5 pl-1.5 text-left shadow-xs outline-none transition-colors hover:border-primary/30 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring sm:max-w-80">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-brand-teal text-[11px] font-bold text-white">{initialsOf(name)}</span>
+        <span className="truncate text-sm font-semibold">{name}</span>
+        {data?.role && <span className="hidden shrink-0 rounded-md bg-accent px-1.5 py-0.5 text-[11px] font-semibold text-accent-foreground sm:inline">{ROLE_NAME[data.role]}</span>}
         <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-72">

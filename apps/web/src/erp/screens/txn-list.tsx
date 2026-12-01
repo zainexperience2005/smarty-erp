@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import { ChevronDown, FileText, Search } from "lucide-react";
+import { ChevronDown, CircleCheck, Clock3, FileText, Hash, Hourglass, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -283,21 +283,33 @@ export function TxnList(p: TxnListProps) {
 }
 
 /** A clickable summary tile above a list (QBO "money bar"); `active` highlights the chosen filter. */
+/** Money tile (Stitch design): coloured label, large figure, status icon on the right. `tone` keeps the old border-t-* names. */
 export function SummaryTile({ label, value, sub, active, onClick, tone }: { label: string; value: ReactNode; sub?: ReactNode; active?: boolean; onClick?: () => void; tone?: string }) {
+  const kind = tone?.includes("destructive") ? "bad" : tone?.includes("emerald") ? "good" : tone?.includes("navy") ? "plain" : "wait";
+  const style = {
+    bad: { text: "text-destructive", icon: "bg-danger-soft text-destructive", Icon: Clock3 },
+    good: { text: "text-success", icon: "bg-success-soft text-success", Icon: CircleCheck },
+    wait: { text: "text-warning", icon: "bg-warning-soft text-warning", Icon: Hourglass },
+    plain: { text: "text-muted-foreground", icon: "bg-accent text-accent-foreground", Icon: Hash },
+  }[kind];
+  const Tag = onClick ? "button" : "div";
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
+    <Tag
+      {...(onClick ? { type: "button" as const, onClick, "aria-pressed": active } : {})}
       className={
-        "flex min-w-0 flex-col gap-1 rounded-xl border-t-4 bg-card px-4 py-3 text-left shadow-xs ring-1 ring-border outline-none transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring " +
-        (tone ?? "border-t-primary") +
-        (active ? " ring-2 ring-foreground/40" : "")
+        "group flex min-w-0 items-center justify-between gap-3 rounded-xl border bg-card px-4 py-4 text-left shadow-card outline-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-ring " +
+        (onClick ? "hover:-translate-y-px hover:border-primary/30 hover:shadow-md " : "") +
+        (active ? "border-primary ring-2 ring-primary/20" : "")
       }
     >
-      <span className="text-xl font-bold tabular-nums">{value}</span>
-      <span className="text-sm font-medium">{label}</span>
-      {sub && <span className="text-xs text-muted-foreground">{sub}</span>}
-    </button>
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className={"truncate text-xs font-semibold " + style.text}>{label}</span>
+        <span className="truncate text-xl font-bold tracking-tight tabular-nums">{value}</span>
+        {sub && <span className="truncate text-xs text-muted-foreground">{sub}</span>}
+      </span>
+      <span className={"flex size-10 shrink-0 items-center justify-center rounded-full " + style.icon} aria-hidden>
+        <style.Icon className="size-5" />
+      </span>
+    </Tag>
   );
 }

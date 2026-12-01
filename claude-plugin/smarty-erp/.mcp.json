@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "smarty-erp": {
+      "type": "http",
+      "url": "https://smarty-erp-zain.vercel.app/api/mcp"
+    }
+  }
+}

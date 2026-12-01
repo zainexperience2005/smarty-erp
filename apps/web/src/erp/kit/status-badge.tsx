@@ -1,29 +1,35 @@
 import { cn } from "@/lib/utils";
 
 /** Document statuses (plus payment states) as QBO-like pills. Colour is never the only signal: the text is always shown. */
+const GOOD = "bg-success-soft text-success";
+const WAIT = "bg-warning-soft text-warning";
+const BAD = "bg-danger-soft text-destructive";
+const INFO = "bg-accent text-accent-foreground";
+const NONE = "bg-secondary text-muted-foreground";
 const TONE: Record<string, string> = {
-  Draft: "bg-secondary text-secondary-foreground",
-  Submitted: "bg-[#fff4d6] text-[#7a4f00]",
-  Approved: "bg-[#e7f0ff] text-[#1f4fb3]",
-  Posted: "bg-[#e3f5ec] text-[#15683f]",
-  Paid: "bg-[#e3f5ec] text-[#15683f]",
-  Reversed: "bg-[#f1ecff] text-[#4f36a8]",
-  Cancelled: "bg-secondary text-muted-foreground line-through",
-  Deleted: "bg-secondary text-muted-foreground",
-  Overdue: "bg-[#fdeceb] text-[#b42318]",
-  Open: "bg-[#fff0e8] text-[#9a3412]",
-  "Partially paid": "bg-[#fff0e8] text-[#9a3412]",
-  Active: "bg-[#e3f5ec] text-[#15683f]",
-  Accepted: "bg-[#e3f5ec] text-[#15683f]",
-  Pending: "bg-[#fff4d6] text-[#7a4f00]",
-  Expired: "bg-secondary text-muted-foreground",
-  "Locked · too many wrong codes": "bg-[#fdeceb] text-[#b42318]",
-  Inactive: "bg-secondary text-muted-foreground",
+  Draft: NONE,
+  Submitted: WAIT,
+  Approved: INFO,
+  Posted: GOOD,
+  Paid: GOOD,
+  Reversed: INFO,
+  Cancelled: NONE + " line-through",
+  Deleted: NONE,
+  Overdue: BAD,
+  Open: WAIT,
+  "Partially paid": WAIT,
+  Active: GOOD,
+  Accepted: GOOD,
+  Pending: WAIT,
+  Expired: NONE,
+  "Locked · too many wrong codes": BAD,
+  Inactive: NONE,
 };
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {
   return (
-    <span data-slot="badge" className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", TONE[status] ?? "bg-secondary text-secondary-foreground", className)}>
+    <span data-slot="badge" className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap", TONE[status] ?? NONE, className)}>
+      <span className="size-1.5 rounded-full bg-current" aria-hidden />
       {status}
     </span>
   );

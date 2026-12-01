@@ -37,12 +37,12 @@ function RailItem({
       <span
         className={cn(
           "flex size-9 items-center justify-center rounded-lg transition-colors",
-          active ? "bg-navy text-white" : "text-foreground group-hover/rail:bg-accent",
+          active ? "bg-accent text-primary shadow-sm ring-1 ring-primary/15" : "text-muted-foreground group-hover/rail:bg-secondary group-hover/rail:text-foreground",
         )}
       >
         <Icon className="size-[18px]" strokeWidth={1.8} aria-hidden />
       </span>
-      <span className={cn("max-w-full truncate px-0.5 text-[10px] leading-tight", active ? "font-semibold text-foreground" : "text-muted-foreground")}>
+      <span className={cn("max-w-full truncate px-0.5 text-[10px] leading-tight", active ? "font-semibold text-primary" : "text-muted-foreground")}>
         {label}
       </span>
     </>
@@ -78,7 +78,7 @@ export function IconRail({ path = "" }: { path?: string }) {
     >
       <Link href="/app/homepage" className="mb-2 flex size-10 items-center justify-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Smarty ERP home">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/smarty-mark-512.png" alt="" className="size-9 rounded-lg" />
+        <img src="/brand/smarty-mark-512.png" alt="" className="size-10 rounded-xl shadow-md shadow-primary/20" />
       </Link>
 
       <CreateMenu className="mb-1 flex w-full flex-col items-center gap-1 rounded-md py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring">

@@ -168,7 +168,7 @@ export function FilterBar({
   settings?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Filters">
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3 shadow-card" role="toolbar" aria-label="Filters">
       {children}
       <div className="ml-auto flex items-center gap-0.5">
         {onExport && (

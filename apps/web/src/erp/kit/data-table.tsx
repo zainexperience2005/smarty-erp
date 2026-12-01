@@ -127,7 +127,7 @@ export function DataTable<T extends RowData>({
   const landscape = visible.filter((c) => !printHidden(c.id, c.columnDef.meta)).length > 7;
 
   return (
-    <div className={cn("overflow-hidden rounded-lg border bg-card", landscape && "print-landscape", className)}>
+    <div className={cn("overflow-hidden rounded-xl border bg-card shadow-card", landscape && "print-landscape", className)}>
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((group) => (

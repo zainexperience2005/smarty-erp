@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod/v4";
 import { getAuth } from "../auth";
 import { companiesFor, type CompanyAccess } from "../companies";
-import { runInCompany } from "../db";
+import { getPool, runInCompany } from "../db";
 import { readResource, runAction, toHttpError, type Resource } from "../erp/engine";
 import { loadErpData } from "../assistant/data";
 import { makeTools } from "../assistant/tools";
@@ -40,7 +40,49 @@ const CREATE_ACTIONS = ["create", "party", "account", "createEmployee", "createP
 const ALL_ACTIONS = Object.keys(ERP_OPERATIONS) as (keyof typeof ERP_OPERATIONS)[];
 const UPDATE_ACTIONS = ALL_ACTIONS.filter((a) => !(DELETE_ACTIONS as readonly string[]).includes(a) && !(CREATE_ACTIONS as readonly string[]).includes(a));
 
-const describe = (actions: readonly string[]) => actions.map((a) => `${a}: ${ERP_OPERATIONS[a as keyof typeof ERP_OPERATIONS] ?? ""}`).join("; ");
+/**
+ * Required / main params per action, shown to the model and checked before the engine runs, so a
+ * wrong field name fails loudly instead of being ignored. Actions not listed are passed through.
+ */
+type Spec = { doc: string; required?: string[]; enums?: Record<string, readonly string[]>; aliases?: Record<string, string> };
+const PARAMS: Record<string, Spec> = {
+  party: { doc: "type ('Customer'|'Supplier', required), name (required), email, address", required: ["type", "name"], enums: { type: ["Customer", "Supplier"] }, aliases: { kind: "type" } },
+  updateParty: { doc: "id (party id, required), name (required), email, address", required: ["id", "name"] },
+  deleteParty: { doc: "id (party id, required); deactivates the contact (recoverable with restoreParty)", required: ["id"] },
+  restoreParty: { doc: "id (party id, required)", required: ["id"] },
+  create: {
+    doc: "type (required: Invoice, Bill, Expense, Journal, Receipt, Payment, Transfer, Sales receipt, Cheque, Bank deposit, Sales quotation, Sales order, Delivery, Order, Customer credit, Supplier credit…), date (YYYY-MM-DD, required), party (party id), account (revenue/expense account id), bank (bank account id for money in/out), amount (major units, e.g. \"1500.00\"), currency ('PKR' default), rate ('1' for PKR), description, lines [{item, description, quantity, rate, account}], related (source document id, e.g. the invoice a Receipt pays)",
+    required: ["type", "date"],
+  },
+  edit: { doc: "id and type (required) plus the complete updated form fields as for create", required: ["id", "type"] },
+  transition: { doc: "id (document id, required), next (Submitted|Approved|Posted|Reversed|Cancelled, required), reason (required for Reversed/Cancelled)", required: ["id", "next"] },
+  deleteDocument: { doc: "id (document id, required), reason", required: ["id"] },
+  restoreDocument: { doc: "id (document id, required)", required: ["id"] },
+  account: { doc: "id (new account code, required), name (required), type (Bank|Asset|Liability|Equity|Revenue|Expense, required), currency, creditCard", required: ["id", "name", "type"] },
+  saveItem: { doc: "id (to update), name (required), sku, type (service|non-stock|stock), sales_price, purchase_cost, income_account, expense_account, active", required: ["name", "type"] },
+  createProject: { doc: "name (required)", required: ["name"] },
+  createEmployee: { doc: "name (required), email", required: ["name"] },
+  exchangeRate: { doc: "currency (required), date (required), rate (PKR per unit, required)", required: ["currency", "date", "rate"] },
+  saveLead: { doc: "id (to update), name (required), email, status (required), notes", required: ["name", "status"] },
+};
+
+const describe = (actions: readonly string[]) =>
+  actions.map((a) => `${a}: ${ERP_OPERATIONS[a as keyof typeof ERP_OPERATIONS] ?? ""}${PARAMS[a] ? ` [params: ${PARAMS[a].doc}]` : ""}`).join("; ");
+
+function checkParams(action: string, params: Record<string, unknown>) {
+  const spec = PARAMS[action];
+  if (!spec) return params;
+  const out = { ...params };
+  for (const [alias, real] of Object.entries(spec.aliases ?? {})) if (out[real] === undefined && out[alias] !== undefined) out[real] = out[alias];
+  const missing = (spec.required ?? []).filter((k) => out[k] === undefined || out[k] === null || String(out[k]).trim() === "");
+  if (missing.length) throw new Error(`${action} needs: ${missing.join(", ")}. Params: ${spec.doc}`);
+  for (const [k, allowed] of Object.entries(spec.enums ?? {})) {
+    const match = allowed.find((v) => v.toLowerCase() === String(out[k]).toLowerCase());
+    if (!match) throw new Error(`${action}: ${k} must be one of ${allowed.join(", ")}`);
+    out[k] = match;
+  }
+  return out;
+}
 const DATASETS = [...ERP_LOOKUPS, "core"] as const;
 
 const companyProp = { company: { type: "string", description: "Company id or name (see list_companies). Defaults to the first company you can open." } };
@@ -161,8 +203,17 @@ function build(): { tools: McpTool[]; handlers: Map<string, Handler> } {
         const action = String(args.action ?? "");
         if (!actions.includes(action)) throw new Error(`Unknown action for ${name}: ${action}`);
         const c = await resolveCompany(user, args.company);
-        const params = (args.params && typeof args.params === "object" ? args.params : {}) as Record<string, unknown>;
-        return inCompany(user, c, async () => JSON.stringify({ company: c.name, result: await runAction(user.id, { ...params, action }) }));
+        const raw = (args.params && typeof args.params === "object" ? args.params : {}) as Record<string, unknown>;
+        const params = checkParams(action, raw);
+        return inCompany(user, c, async () => {
+          const result = await runAction(user.id, { ...params, action });
+          // The engine does not return the new contact's id: look it up so the caller can update or delete it.
+          if (action === "party") {
+            const { rows } = await getPool().query<{ id: string }>("SELECT id FROM parties WHERE name=$1 AND type=$2 ORDER BY ctid DESC LIMIT 1", [String(params.name).trim(), params.type]);
+            return JSON.stringify({ company: c.name, ok: true, party: rows[0]?.id ?? null, type: params.type, name: params.name });
+          }
+          return JSON.stringify({ company: c.name, ok: true, result });
+        });
       },
     );
 

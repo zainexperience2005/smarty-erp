@@ -41,6 +41,13 @@
   --color-brand: var(--brand);
   --color-brand-dark: var(--brand-dark);
   --color-navy: var(--navy);
+  --color-brand-teal: var(--brand-teal);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger-soft: var(--danger-soft);
+  --shadow-card: var(--shadow-card);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -60,88 +67,101 @@
  * Text colours meet WCAG AA on both #ffffff and the #f5f5f8 page background.
  */
 :root {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  /* Smarty ERP design system (Google Stitch, Dec 2026): cool slate surfaces, indigo primary, teal accent. */
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-geist-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --background: #f6f7fb; /* page */
-  --foreground: #252436; /* ink */
+  --background: #f8fafc;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #252436;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #252436;
-  --primary: #4f46e5; /* Smarty indigo */
-  --primary-foreground: #ffffff; /* 6.3:1 on indigo */
-  --secondary: #efeef4;
-  --secondary-foreground: #252436;
-  --muted: #efeef4;
-  --muted-foreground: #6a6979; /* 4.9:1 on page bg (#747383 from erp.css is 4.2:1) */
-  --accent: #efeef4; /* hover / selected rows, like QBO's grey pill */
-  --accent-foreground: #252436;
-  --destructive: #d92d20;
-  --border: #e5e4eb;
-  --input: #d8d7e0;
+  --popover-foreground: #0f172a;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #eef2ff;
+  --accent-foreground: #312e81;
+  --destructive: #ba1a1a;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
   --ring: #4f46e5;
 
-  /* Charts: indigo first, then distinguishable companions. */
   --chart-1: #4f46e5;
   --chart-2: #0d9488;
-  --chart-3: #f59e0b;
-  --chart-4: #db2777;
-  --chart-5: #0284c7;
+  --chart-3: #a5b4fc;
+  --chart-4: #5eead4;
+  --chart-5: #f59e0b;
 
-  --radius: 0.5rem; /* 8px */
+  --radius: 0.5rem; /* 8px buttons and inputs; cards use rounded-xl (12px) */
 
-  /* Sidebar: white like QBO's app sidebar; active item is a grey pill in bold. */
   --sidebar: #ffffff;
-  --sidebar-foreground: #252436;
+  --sidebar-foreground: #334155;
   --sidebar-primary: #4f46e5;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #efeef4;
-  --sidebar-accent-foreground: #0f0e1e;
-  --sidebar-border: #e5e4eb;
+  --sidebar-accent: #eef2ff;
+  --sidebar-accent-foreground: #312e81;
+  --sidebar-border: #e2e8f0;
   --sidebar-ring: #4f46e5;
 
-  /* Brand extras for custom components (icon rail, money, links). */
   --brand: #4f46e5;
-  --brand-dark: #4338ca; /* indigo text on white: 7.6:1 */
-  --navy: #0f0e1e;
+  --brand-dark: #4338ca;
+  --brand-teal: #0d9488;
+  --navy: #0f172a;
+  --success: #0f766e;
+  --success-soft: #ccfbf1;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --danger-soft: #ffdad6;
+  --shadow-card: 0 1px 3px rgb(15 23 42 / 0.06), 0 4px 12px rgb(15 23 42 / 0.04);
 }
 
 .dark {
   color-scheme: dark;
-  --background: #0f0e1e;
-  --foreground: #ecebf3;
-  --card: #18172b;
-  --card-foreground: #ecebf3;
-  --popover: #1c1b31;
-  --popover-foreground: #ecebf3;
+  --background: #0f172a;
+  --foreground: #f8fafc;
+  --card: #1e293b;
+  --card-foreground: #f8fafc;
+  --popover: #1e293b;
+  --popover-foreground: #f8fafc;
   --primary: #818cf8;
-  --primary-foreground: #0f0e1e;
-  --secondary: #25243b;
-  --secondary-foreground: #ecebf3;
-  --muted: #25243b;
-  --muted-foreground: #a9a7bc;
-  --accent: #2a2942;
-  --accent-foreground: #ecebf3;
-  --destructive: #ff6b5e;
-  --border: #2e2d46;
-  --input: #3a3954;
+  --primary-foreground: #0f172a;
+  --secondary: #334155;
+  --secondary-foreground: #f8fafc;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: #312e81;
+  --accent-foreground: #eef2ff;
+  --destructive: #ffb4ab;
+  --border: #334155;
+  --input: #475569;
   --ring: #818cf8;
   --chart-1: #818cf8;
   --chart-2: #2dd4bf;
-  --chart-3: #fbbf24;
-  --chart-4: #f472b6;
-  --chart-5: #38bdf8;
-  --sidebar: #14132a;
-  --sidebar-foreground: #ecebf3;
+  --chart-3: #c7d2fe;
+  --chart-4: #99f6e4;
+  --chart-5: #fbbf24;
+  --sidebar: #0f172a;
+  --sidebar-foreground: #cbd5e1;
   --sidebar-primary: #818cf8;
-  --sidebar-primary-foreground: #0f0e1e;
-  --sidebar-accent: #25243b;
+  --sidebar-primary-foreground: #0f172a;
+  --sidebar-accent: #1e293b;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #2e2d46;
+  --sidebar-border: #1e293b;
   --sidebar-ring: #818cf8;
   --brand: #818cf8;
   --brand-dark: #a5b4fc;
-  --navy: #0f0e1e;
+  --brand-teal: #2dd4bf;
+  --navy: #020617;
+  --success: #5eead4;
+  --success-soft: #134e4a;
+  --warning: #fcd34d;
+  --warning-soft: #451a03;
+  --danger-soft: #450a0a;
+  --shadow-card: 0 1px 3px rgb(2 6 23 / 0.4);
 }
 
 @layer base {
@@ -151,9 +171,15 @@
   body {
     @apply bg-background text-foreground;
     font-size: 14px; /* QBO-like density; shadcn components already use text-sm (14px) */
+    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
   }
   html {
     @apply font-sans;
   }
+}
+
+/* Money and figures line up in columns everywhere. */
+@layer base {
+  td, th, .tabular-nums { font-variant-numeric: tabular-nums; }
 }

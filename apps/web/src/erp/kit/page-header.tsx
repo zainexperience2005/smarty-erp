@@ -88,7 +88,7 @@ export function PageHeader({
         )}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]">{title}</h1>
+            <h1 className="text-2xl leading-tight font-semibold tracking-tight text-foreground sm:text-[28px]">{title}</h1>
             {description && <p className="mt-1 text-muted-foreground">{description}</p>}
           </div>
           {(actions || primary) && (
