@@ -252,20 +252,29 @@ function ContactDetail({ S, kind, id }: { S: ErpData; kind: Kind; id: string }) 
         crumbs={[cfg.crumb, { label: cfg.title, href: cfg.list }, { label: p.name }]}
         title={
           <span className="flex flex-wrap items-center gap-3">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-brand-teal text-base font-bold text-white" aria-hidden>
+              {p.name
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((w) => w[0]!.toUpperCase())
+                .join("")}
+            </span>
             {p.name} {!p.active && <StatusBadge status="Inactive" />}
+            <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">{kind}</span>
           </span>
         }
         description={
-          <>
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             {p.email ? (
-              <a href={`mailto:${p.email}`} className="inline-flex items-center gap-1.5 text-brand-dark hover:underline">
+              <a href={`mailto:${p.email}`} className="inline-flex items-center gap-1.5 text-primary hover:underline">
                 <Mail className="size-4" aria-hidden /> {p.email}
               </a>
             ) : (
               "No email on file"
             )}
-            {p.address && <span className="mt-1 block whitespace-pre-line text-sm">{p.address}</span>}
-          </>
+            {p.address && <span className="text-muted-foreground">{p.address.split("\n").join(", ")}</span>}
+          </span>
         }
         actions={<>
           <Button variant="outline" size="lg" onClick={() => dialog(`Edit ${kind.toLowerCase()}`, <EditPartyForm party={p} />, { size: "sm" })}>Edit details</Button>
@@ -289,14 +298,29 @@ function ContactDetail({ S, kind, id }: { S: ErpData; kind: Kind; id: string }) 
         <SummaryTile label="Transactions" value={S.documents.filter((d) => d.party === p.id).length} sub={<Link href={cfg.list}>Back to {cfg.title.toLowerCase()}</Link>} tone="border-t-navy" />
       </div>
       {open.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card px-4 py-3 text-sm">
-          <span className="font-medium">{kind === "Supplier" ? "Pay a bill:" : "Receive payment for:"}</span>
-          {open.slice(0, 6).map((d) => (
-            <Button key={d.id} size="sm" variant="outline" onClick={() => create(cfg.pay, d.id)}>
-              {d.number} · {d.currency} {(outstanding(S, d) / 100).toLocaleString("en-PK", { minimumFractionDigits: 2 })}
-            </Button>
-          ))}
-        </div>
+        <section className="overflow-hidden rounded-xl border bg-card shadow-card">
+          <div className="flex items-center justify-between gap-3 border-b px-5 py-3.5">
+            <h2 className="font-semibold">{kind === "Supplier" ? "Open bills to pay" : "Open invoices to collect"}</h2>
+            <span className="text-xs text-muted-foreground">
+              {open.length} {kind === "Supplier" ? "unpaid bills" : "unpaid invoices"}
+            </span>
+          </div>
+          <ul className="divide-y">
+            {open.slice(0, 6).map((d) => (
+              <li key={d.id} className="flex flex-wrap items-center gap-x-6 gap-y-1 px-5 py-3 text-sm">
+                <span className="w-28 font-mono text-[13px] text-primary">{d.number}</span>
+                <span className={overdue(d) ? "w-32 text-destructive" : "w-32 text-muted-foreground"}>Due {d.data.due ?? d.date}</span>
+                <StatusBadge status={overdue(d) ? "Overdue" : "Open"} />
+                <span className="ml-auto font-semibold tabular-nums">
+                  {d.currency} {(outstanding(S, d) / 100).toLocaleString("en-PK", { minimumFractionDigits: 2 })}
+                </span>
+                <Button size="sm" variant="secondary" className="bg-accent text-primary hover:bg-accent/70" onClick={() => create(cfg.pay, d.id)}>
+                  {kind === "Supplier" ? "Make payment" : "Receive payment"}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       <h2 className="text-lg font-semibold">Transaction list</h2>
       <TxnList S={S} crumbs={[]} title={`${p.name} transactions`} types={cfg.types} party={p.id} balances embedded />

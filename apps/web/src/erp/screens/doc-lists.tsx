@@ -93,16 +93,21 @@ function CycleStrip({ S, steps }: { S: ErpData; steps: { type: string; label: st
   return (
     <div className="-mx-1 flex items-stretch gap-1.5 overflow-x-auto px-1 pb-1" aria-label="Cycle" data-print="hide">
       {steps.map((st, i) => {
-        const n = S.documents.filter((d) => d.type === st.type && !["Cancelled", "Reversed"].includes(d.status)).length;
+        const docs = S.documents.filter((d) => d.type === st.type && !["Cancelled", "Reversed"].includes(d.status));
+        const value = docs.reduce((sum, d) => sum + d.base, 0);
         return (
           <Fragment key={st.type}>
-            {i > 0 && <ArrowRight className="size-4 shrink-0 self-center text-muted-foreground" aria-hidden />}
-            <div className="flex min-w-40 flex-1 flex-col gap-1 rounded-xl border bg-card px-3.5 py-3 shadow-xs">
-              <span className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">Step {i + 1}</span>
-              <span className="text-sm font-semibold">{st.label}</span>
-              <span className="text-xs text-muted-foreground">{n} recorded</span>
-              <Button variant="link" size="sm" className="h-auto justify-start p-0" onClick={() => create(st.type)}>
-                New {labelType(st.type).toLowerCase()}
+            {i > 0 && <ArrowRight className="size-4 shrink-0 self-center text-muted-foreground/60" aria-hidden />}
+            <div className="group flex min-w-44 flex-1 flex-col gap-1.5 rounded-xl border bg-card px-4 py-3.5 shadow-card transition-all hover:-translate-y-px hover:border-primary/30 hover:shadow-md">
+              <span className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted-foreground">
+                  {i + 1}. {st.label}
+                </span>
+                <span className="flex size-6 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-primary">{docs.length}</span>
+              </span>
+              <span className="text-lg font-bold tracking-tight tabular-nums">PKR {(value / 100).toLocaleString("en-PK", { maximumFractionDigits: 0 })}</span>
+              <Button variant="link" size="sm" className="h-auto justify-start p-0 text-primary" onClick={() => create(st.type)}>
+                + New {labelType(st.type).toLowerCase()}
               </Button>
             </div>
           </Fragment>
