@@ -137,7 +137,7 @@ export function NewCompanyForm() {
         <Label htmlFor="company-name">Company name</Label>
         <Input id="company-name" className="h-9" value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={80} autoFocus />
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">The company starts with its own books and the default chart of accounts. You become its owner; add people in Manage users.</p>
+      <p className="mt-2 text-xs text-muted-foreground">The company starts with its own books and the default chart of accounts. You become its owner; add people in Users › Add a person.</p>
       <div className="-mx-5 -mb-5 mt-5 flex justify-end gap-2 rounded-b-xl border-t bg-muted/40 px-5 py-3">
         <Button type="button" variant="outline" onClick={close}>
           Cancel

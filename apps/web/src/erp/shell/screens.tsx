@@ -30,6 +30,7 @@ import { AgentScreen } from "../screens/agent";
 import { AgentIncidentsScreen, AgentRunsScreen, AgentSettingsScreen } from "../screens/agent-admin";
 import { BudgetsScreen } from "../screens/budgets";
 import { SettingsScreen } from "../screens/settings";
+import { UsersScreen } from "../screens/users";
 import { AccountHistoryScreen, BankingScreen, ChartOfAccountsScreen, JournalScreen } from "../screens/accounting";
 
 /** Props every rebuilt screen receives: the :params of its route pattern. */
@@ -81,7 +82,13 @@ export const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   "settings/accounting": () => <SettingsScreen tab="accounting" />,
   "settings/currencies": () => <SettingsScreen tab="currencies" />,
   "settings/apps": () => <SettingsScreen tab="apps" />,
-  "settings/users": () => <SettingsScreen tab="users" />,
+  users: () => <UsersScreen section="people" />,
+  "users/add": () => <UsersScreen section="add" />,
+  "users/roles": () => <UsersScreen section="roles" />,
+  "users/requests": () => <UsersScreen section="requests" />,
+  "users/activity": () => <UsersScreen section="activity" />,
+  // Old link: Manage users moved out of Settings into the Users app.
+  "settings/users": () => <UsersScreen section="people" />,
   "settings/connector": () => <ConnectorScreen tab="access" />,
   "settings/connector-log": () => <ConnectorScreen tab="log" />,
   "settings/tools": () => <SettingsScreen tab="tools" />,

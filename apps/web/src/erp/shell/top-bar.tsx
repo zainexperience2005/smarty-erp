@@ -110,8 +110,8 @@ export function TopBar({ core }: { core?: Core }) {
                 <span className="dark:hidden">Dark mode</span><span className="hidden dark:inline">Light mode</span>
               </DropdownMenuItem>
               {me.isOwner && (
-                <DropdownMenuItem onClick={() => router.push("/app/settings/users")}>
-                  <Users aria-hidden /> Manage users
+                <DropdownMenuItem onClick={() => router.push("/app/users")}>
+                  <Users aria-hidden /> Users
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />

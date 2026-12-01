@@ -47,7 +47,7 @@ export function AppsSettings({ S }: { S: ErpData }) {
         everyone. Nothing is deleted: switch them back on at any time. {!owner && "Only an owner can change this."}
       </p>
       <div className="grid gap-3 md:grid-cols-2">
-        {NAV.map((app) => {
+        {NAV.filter((app) => app.items.some((i) => !i.owner)).map((app) => {
           const appOn = !apps.has(app.id);
           return (
             <section key={app.id} className="rounded-xl border bg-card p-4">

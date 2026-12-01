@@ -1,4 +1,4 @@
-import { Users, FolderKanban, ChartColumn, Contact, HandCoins, House, Landmark, Package, Receipt, Sparkles, type LucideIcon } from "lucide-react";
+import { Users, UserCog, FolderKanban, ChartColumn, Contact, HandCoins, House, Landmark, Package, Receipt, Sparkles, type LucideIcon } from "lucide-react";
 
 /**
  * One navigation config for the icon rail and the app sidebar (CLAUDE.md §3.2 / §4).
@@ -122,6 +122,19 @@ export const NAV: NavApp[] = [
     icon: FolderKanban,
     tone: "bg-[#e7f0ff] text-[#1f5bd1]",
     items: [{ label: "Projects", path: "projects" }],
+  },
+  {
+    id: "users",
+    label: "Users",
+    icon: UserCog,
+    tone: "bg-[#eef2ff] text-[#4338ca]",
+    items: [
+      { label: "People", path: "users", owner: true },
+      { label: "Add a person", path: "users/add", owner: true },
+      { label: "Roles & access", path: "users/roles", owner: true },
+      { label: "Sign-in requests", path: "users/requests", owner: true },
+      { label: "Sign-in activity", path: "users/activity", owner: true },
+    ],
   },
   {
     id: "agent",

@@ -20,7 +20,7 @@ export async function reportUnknownSignIn(email: string, name?: string | null) {
     const to = [...new Set([...rows.map((r) => r.email), (process.env.OWNER_EMAIL ?? "").split(",")[0].trim().toLowerCase()].filter(Boolean))];
     const when = new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" }) + " PKT";
     try {
-      await sendAccessRequestEmail({ to, email, name: name ?? undefined, when, link: `${appUrl()}/app/settings/users` });
+      await sendAccessRequestEmail({ to, email, name: name ?? undefined, when, link: `${appUrl()}/app/users/requests` });
     } catch (e) {
       console.error("Access request email failed:", mailError(e));
     }

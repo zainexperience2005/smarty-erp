@@ -12,9 +12,12 @@ import type { ErpData } from "../lib/types";
 import { useUI } from "../ui/feedback";
 import { InfoNote } from "../kit/fields";
 import { SectionTitle, SimpleTable } from "../kit/simple-table";
+import { PageHeader } from "../kit";
+import { ScreenFrame, WithData } from "./screen";
+import { useRouter } from "next/navigation";
 
 /**
- * Settings › Manage users (Smarty ERP). Only people added here can sign in.
+ * The Users app (Smarty ERP). Only people added here can sign in.
  * CEO: everyone and every role. Chartered Accountant: Admin / Member in any company.
  * Admin: Admin / Member in the companies they administer.
  */
@@ -65,67 +68,179 @@ function roleSummary(u: TeamUser, companies: Company[]) {
   return u.access.map((a) => `${COMPANY_LABEL[a.role]} · ${companies.find((c) => c.id === a.companyId)?.name ?? "—"}`).join("\n");
 }
 
-export function UsersSettings({ S }: { S: ErpData }) {
+export type UsersSection = "people" | "add" | "roles" | "requests" | "activity";
+const SECTION_META: Record<UsersSection, { title: string; description: string }> = {
+  people: { title: "People", description: "Everyone who can sign in to Smarty ERP, with their role in each company." },
+  add: { title: "Add a person", description: "Only people added here can sign in. They sign in with the Google account of this email." },
+  roles: { title: "Roles & access", description: "Who can open which company, at a glance. CEO and Chartered Accountant cover every company." },
+  requests: { title: "Sign-in requests", description: "Google accounts that tried to sign in without being added. The CEO is emailed about each one." },
+  activity: { title: "Sign-in activity", description: "When each person last signed in, from which device and place." },
+};
+
+/** /app/users… — the Users app (separate from Settings): people, add, roles matrix, refused sign-ins, activity. */
+export function UsersScreen({ section }: { section: UsersSection }) {
+  return <WithData resources={[]}>{(S) => <UsersApp S={S} section={section} />}</WithData>;
+}
+
+function UsersApp({ S, section }: { S: ErpData; section: UsersSection }) {
   const data = useUsers(S.currentUser.isOwner);
-  const [prefill, setPrefill] = useState("");
-  if (!S.currentUser.isOwner) return <InfoNote>Only the CEO, Chartered Accountants and company Admins can manage users. Ask one of them to change your access.</InfoNote>;
-  if (data.error) return <InfoNote tone="warn">{(data.error as Error).message}</InfoNote>;
+  const router = useRouter();
+  const meta = SECTION_META[section];
+  const header = (
+    <PageHeader
+      crumbs={[{ label: "Users", href: "/app/users" }, { label: meta.title }]}
+      title={meta.title}
+      description={meta.description}
+      primary={
+        section !== "add" && S.currentUser.isOwner ? (
+          <Button size="lg" onClick={() => router.push("/app/users/add")}>
+            <UserPlus aria-hidden /> Add person
+          </Button>
+        ) : undefined
+      }
+    />
+  );
+  if (!S.currentUser.isOwner)
+    return (
+      <ScreenFrame>
+        {header}
+        <InfoNote>Only the CEO, Chartered Accountants and company Admins can manage users. Ask one of them to change your access.</InfoNote>
+      </ScreenFrame>
+    );
   const view = data.data;
+  const users = view?.users ?? [];
   return (
-    <div className="flex flex-col gap-8">
-      {view && <AddCard key={prefill} view={view} initialEmail={prefill} />}
-      <section>
-        <SectionTitle>People with access</SectionTitle>
+    <ScreenFrame>
+      {header}
+      {data.error && <InfoNote tone="warn">{(data.error as Error).message}</InfoNote>}
+      {section === "people" && (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {(
+              [
+                ["People", users.length, "bg-accent text-primary"],
+                ["CEO & Chartered Accountants", users.filter((u) => u.globalRole).length, "bg-accent text-primary"],
+                ["Admins", users.filter((u) => u.access.some((a) => a.role === "admin")).length, "bg-success-soft text-success"],
+                ["Not signed in yet", users.filter((u) => !u.lastLogin && !u.googleLinked).length, "bg-warning-soft text-warning"],
+              ] as const
+            ).map(([label, n, tone]) => (
+              <div key={label} className="flex items-center justify-between rounded-xl border bg-card p-4 shadow-card">
+                <span className="flex flex-col gap-1">
+                  <span className="text-[13px] font-medium text-muted-foreground">{label}</span>
+                  <span className="text-2xl font-bold tabular-nums">{data.isPending ? "…" : n}</span>
+                </span>
+                <span className={"flex size-10 items-center justify-center rounded-full " + tone} aria-hidden>
+                  <UserPlus className="size-5" />
+                </span>
+              </div>
+            ))}
+          </div>
+          <SimpleTable
+            loading={data.isPending}
+            cols={["User", "Role", "Last sign-in", "Added", ""]}
+            rows={users.map((u) => [
+              <UserCell key="u" u={u} me={view!.me.id} />,
+              <span key="r" className="whitespace-pre-line text-sm">
+                {roleSummary(u, view!.companies)}
+              </span>,
+              <LastSignIn key="g" u={u} />,
+              new Date(u.createdAt).toLocaleDateString("en-GB"),
+              u.editable ? <RowActions key="a" u={u} view={view!} /> : "",
+            ])}
+            empty="Nobody has been added yet."
+          />
+          <p className="text-xs text-muted-foreground">
+            CEO: every company, creates companies and assigns roles. Chartered Accountant: every company, all operations. Admin: full access to their own company. Member: creates and
+            posts transactions in their company.
+          </p>
+        </>
+      )}
+      {section === "add" && view && <AddCard view={view} initialEmail={new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("email") ?? ""} />}
+      {section === "roles" && view && (
+        <div className="overflow-x-auto rounded-xl border bg-card shadow-card">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/60 text-[13px] text-muted-foreground">
+              <tr>
+                <th className="h-11 px-4 text-left font-medium">Person</th>
+                {view.companies.map((c) => (
+                  <th key={c.id} className="h-11 px-4 text-left font-medium whitespace-nowrap">
+                    {c.name}
+                  </th>
+                ))}
+                <th className="h-11 px-4" />
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((u) => (
+                <tr key={u.id} className="border-t">
+                  <td className="px-4 py-3">
+                    <UserCell u={u} me={view.me.id} />
+                  </td>
+                  {view.companies.map((c) => {
+                    const role = u.globalRole ?? u.access.find((a) => a.companyId === c.id)?.role;
+                    return (
+                      <td key={c.id} className="px-4 py-3">
+                        {role ? (
+                          <span className={"rounded-full px-2.5 py-0.5 text-xs font-semibold " + (role === "ceo" || role === "accountant" ? "bg-accent text-accent-foreground" : role === "admin" ? "bg-success-soft text-success" : "bg-secondary text-foreground")}>
+                            {role === "ceo" ? "CEO" : role === "accountant" ? "Chartered Accountant" : COMPANY_LABEL[role]}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </td>
+                    );
+                  })}
+                  <td className="px-4 py-3 text-right">{u.editable ? <RowActions u={u} view={view} /> : null}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {section === "requests" && view && (
+        <SimpleTable
+          cols={["Email", "Last attempt", "Attempts", ""]}
+          rows={view.attempts.map((a) => [
+            a.email,
+            when(a.at),
+            String(a.count),
+            <Button key="b" size="sm" variant="outline" onClick={() => router.push(`/app/users/add?email=${encodeURIComponent(a.email)}`)}>
+              <UserPlus aria-hidden /> Add
+            </Button>,
+          ])}
+          empty={view.me.globalRole === "ceo" ? "No refused sign-ins in the last 30 days." : "Only the CEO sees refused sign-ins."}
+        />
+      )}
+      {section === "activity" && (
         <SimpleTable
           loading={data.isPending}
-          cols={["User", "Role", "Last sign-in", "Added", ""]}
-          rows={(view?.users ?? []).map((u) => [
-            <UserCell key="u" u={u} me={view!.me.id} />,
-            <span key="r" className="whitespace-pre-line text-sm">
-              {roleSummary(u, view!.companies)}
-            </span>,
-            u.lastLogin ? (
-              <span key="g" className="flex flex-col">
-                <span>{when(u.lastLogin.created)}</span>
-                <span className="text-xs text-muted-foreground">
-                  {u.lastLogin.device} · {u.lastLogin.place}
-                </span>
-              </span>
-            ) : u.googleLinked ? (
-              <span key="g">Signed in</span>
-            ) : (
-              <span key="g" className="text-muted-foreground">
-                Not signed in yet
-              </span>
-            ),
-            new Date(u.createdAt).toLocaleDateString("en-GB"),
-            u.editable ? <RowActions key="a" u={u} view={view!} /> : "",
-          ])}
-          empty="Nobody has been added yet."
-        />
-        <p className="mt-2 text-xs text-muted-foreground">
-          CEO: every company, creates companies and assigns roles. Chartered Accountant: every company, all operations. Admin: full access to their own company. Member: creates and
-          posts transactions in their company.
-        </p>
-      </section>
-      {view && view.attempts.length > 0 && (
-        <section>
-          <SectionTitle>Refused sign-ins (last 30 days)</SectionTitle>
-          <SimpleTable
-            cols={["Email", "Last attempt", "Attempts", ""]}
-            rows={view.attempts.map((a) => [
-              a.email,
-              when(a.at),
-              String(a.count),
-              <Button key="b" size="sm" variant="outline" onClick={() => setPrefill(a.email)}>
-                <UserPlus aria-hidden /> Add
-              </Button>,
+          cols={["User", "Last sign-in", "Device", "Place"]}
+          rows={[...users]
+            .sort((a, b) => (b.lastLogin?.created ?? "").localeCompare(a.lastLogin?.created ?? ""))
+            .map((u) => [
+              <UserCell key="u" u={u} me={view!.me.id} />,
+              u.lastLogin ? when(u.lastLogin.created) : u.googleLinked ? "Signed in" : "Not signed in yet",
+              u.lastLogin ? `${u.lastLogin.methodLabel} · ${u.lastLogin.device}` : "—",
+              u.lastLogin?.place ?? "—",
             ])}
-          />
-          <p className="mt-2 text-xs text-muted-foreground">These Google accounts tried to sign in but have not been added. You were emailed about each one.</p>
-        </section>
+        />
       )}
-    </div>
+    </ScreenFrame>
+  );
+}
+
+function LastSignIn({ u }: { u: TeamUser }) {
+  return u.lastLogin ? (
+    <span className="flex flex-col">
+      <span>{when(u.lastLogin.created)}</span>
+      <span className="text-xs text-muted-foreground">
+        {u.lastLogin.device} · {u.lastLogin.place}
+      </span>
+    </span>
+  ) : u.googleLinked ? (
+    <span>Signed in</span>
+  ) : (
+    <span className="text-muted-foreground">Not signed in yet</span>
   );
 }
 

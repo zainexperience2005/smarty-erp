@@ -15,7 +15,6 @@ const COLUMNS: { title: string; items: Entry[] }[] = [
     title: "Your company",
     items: [
       { label: "Account and settings", href: "/app/settings/company" },
-      { label: "Manage users", href: "/app/settings/users", owner: true },
       { label: "Connector settings", href: "/app/settings/connector", ceo: true },
       { label: "Agent incidents", href: "/app/agent/incidents", owner: true },
       { label: "Agent settings", href: "/app/agent/settings", owner: true },

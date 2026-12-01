@@ -24,14 +24,13 @@ import { InvoiceStyleForm } from "./invoice-style";
 import { CompanyDetailsForm } from "./company-details";
 import { ScreenFrame, WithData } from "./screen";
 import { exportCsv } from "./txn-list";
-import { UsersSettings, useUsers, when, type LoginEvent } from "./users";
+import { useUsers, when, type LoginEvent } from "./users";
 
 const TABS = [
   { id: "company", label: "Company" },
   { id: "accounting", label: "Accounting" },
   { id: "currencies", label: "Currencies" },
   { id: "apps", label: "Apps" },
-  { id: "users", label: "Manage users" },
   { id: "tools", label: "Tools" },
   { id: "audit-log", label: "Audit log" },
 ] as const;
@@ -42,7 +41,6 @@ const RESOURCES: Record<Tab, Resource[]> = {
   accounting: ["periods"],
   currencies: [],
   apps: [],
-  users: [],
   tools: ["deletedDocuments"],
   "audit-log": ["audit", "documents"],
 };
@@ -68,7 +66,7 @@ export function SettingsScreen({ tab }: { tab: Tab }) {
         ))}
       </nav>
       <WithData resources={RESOURCES[tab]} skeleton={<div className="h-64 animate-pulse rounded-xl bg-muted" aria-busy="true" />}>
-        {(S) => (tab === "company" ? <Company S={S} /> : tab === "accounting" ? <Accounting S={S} /> : tab === "currencies" ? <Currencies /> : tab === "apps" ? <AppsSettings S={S} /> : tab === "users" ? <UsersSettings S={S} /> : tab === "audit-log" ? <AuditLog S={S} /> : <Tools S={S} />)}
+        {(S) => (tab === "company" ? <Company S={S} /> : tab === "accounting" ? <Accounting S={S} /> : tab === "currencies" ? <Currencies /> : tab === "apps" ? <AppsSettings S={S} /> : tab === "audit-log" ? <AuditLog S={S} /> : <Tools S={S} />)}
       </WithData>
     </ScreenFrame>
   );
@@ -117,8 +115,8 @@ function Company({ S }: { S: ErpData }) {
         <p className="mt-1 text-sm text-muted-foreground">
           People sign in with the Google account the CEO or an admin added. Members create and post transactions; the CEO, Chartered Accountants and Admins also approve, delete, restore and run admin tools.{" "}
           {owner ? (
-            <Link href="/app/settings/users" className="text-brand-dark hover:underline">
-              Manage users
+            <Link href="/app/users" className="text-brand-dark hover:underline">
+              Users
             </Link>
           ) : (
             "Ask an owner to change your access."

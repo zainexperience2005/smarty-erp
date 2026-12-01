@@ -115,7 +115,7 @@ async function deliver(actor: string, inviteId: string, email: string, role: Rol
     // The invite still works: the owner can pass the link and code on personally.
     console.error("Invite email failed:", mailError(e));
     await auditUsers(actor, "Invitation email failed", `${email}: ${mailError(e)}`).catch(() => undefined);
-    await notifySafely([actor], { kind: "invite", title: `Invitation email to ${email} was not sent`, body: mailError(e) + ". Share the link and code from the Users tab, or resend.", link: "/app/settings/users" });
+    await notifySafely([actor], { kind: "invite", title: `Invitation email to ${email} was not sent`, body: mailError(e) + ". Share the link and code from the Users tab, or resend.", link: "/app/users" });
     return { email, emailSent: false, error: mailError(e), link, code };
   }
 }
@@ -234,7 +234,7 @@ export async function acceptInvite(token: unknown, code: unknown) {
     kind: "users",
     title: `${row!.email} joined Smarty ERP`,
     body: `Accepted the invitation as ${row!.role === "owner" ? "Owner" : "Member"}.`,
-    link: "/app/settings/users",
+    link: "/app/users",
   });
   return { email: row!.email };
 }

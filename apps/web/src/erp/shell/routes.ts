@@ -93,7 +93,12 @@ export const ROUTES: AppRoute[] = [
   screen("settings/accounting", "Accounting settings", ["periods"], { keywords: "approvals reporting basis periods close" }),
   screen("settings/currencies", "Currencies", [], { keywords: "exchange rates usd aed" }),
   screen("settings/apps", "Apps", [], { keywords: "turn off hide apps pages modules features" }),
-  screen("settings/users", "Manage users", [], { keywords: "invite roles owner member" }),
+  screen("users", "People", [], { keywords: "users manage invite roles ceo admin member accountant" }),
+  screen("users/add", "Add a person", [], { keywords: "invite user add access" }),
+  screen("users/roles", "Roles & access", [], { keywords: "permissions company access ceo admin member" }),
+  screen("users/requests", "Sign-in requests", [], { keywords: "refused sign in attempts access requests" }),
+  screen("users/activity", "Sign-in activity", [], { keywords: "login activity last sign in device" }),
+  screen("settings/users", "People", [], { keywords: "" }),
   screen("settings/tools", "Tools", ["deletedDocuments"], { keywords: "export backup demo data deleted entries reset" }),
   screen("settings/audit-log", "Audit log", ["audit", "documents"], { keywords: "audit trail history change activity" }),
   screen("settings/connector", "Connector settings", [], { keywords: "mcp claude connector permissions tokens revoke ceo" }),
@@ -129,7 +134,7 @@ const LEGACY_HASH: Record<string, string> = {
   "Chart of accounts": "/app/chartofaccounts",
   Reports: "/app/reports",
   Budgets: "/app/budgets",
-  Users: "/app/settings/users",
+  Users: "/app/users",
   Administration: "/app/settings",
 };
 

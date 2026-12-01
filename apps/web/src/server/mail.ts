@@ -116,13 +116,13 @@ ${link ? `<tr><td style="padding:12px 32px 28px"><a href="${esc(link.href)}" sty
 export async function sendAccessRequestEmail(m: { to: string[]; email: string; name?: string; when: string; link: string }) {
   if (!m.to.length) return;
   const who = m.name ? `${m.name} (${m.email})` : m.email;
-  const lines = [`${who} tried to sign in to Smarty ERP on ${m.when}, but has not been added.`, "If they should have access, add them in Settings › Manage users and choose their companies and role."];
+  const lines = [`${who} tried to sign in to Smarty ERP on ${m.when}, but has not been added.`, "If they should have access, add them in Users › Add a person and choose their companies and role."];
   await transport().sendMail({
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to: m.to.join(", "),
     subject: `Sign-in attempt to Smarty ERP: ${m.email}`,
     text: lines.join("\n\n") + `\n\n${m.link}`,
-    html: simpleHtml("Someone asked for access", lines, { href: m.link, label: "Manage users" }),
+    html: simpleHtml("Someone asked for access", lines, { href: m.link, label: "Review in Users" }),
   });
 }
 
