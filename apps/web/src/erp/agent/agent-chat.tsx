@@ -102,9 +102,12 @@ function ApprovalCard({ name, input, onAnswer, disabled }: { name: string; input
     }
   }
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-primary/40 bg-card p-3 text-sm" role="group" aria-label="Approval needed">
-      <p className="flex items-center gap-2 font-semibold">
-        <ShieldCheck className="size-4 text-brand-dark" aria-hidden /> {APPROVAL_TITLES[name] ?? "Allow this change?"}
+    <div className="flex flex-col gap-3 rounded-xl border border-primary/40 bg-card p-4 text-sm shadow-card" role="group" aria-label="Approval needed">
+      <p className="flex flex-wrap items-center gap-2 font-semibold">
+        <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
+          <ShieldCheck className="size-3.5" aria-hidden /> Approval required
+        </span>
+        <span className="text-base">{APPROVAL_TITLES[name] ?? "Allow this change?"}</span>
       </p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
         {fields.map(([k, v]) => (
@@ -115,9 +118,9 @@ function ApprovalCard({ name, input, onAnswer, disabled }: { name: string; input
         ))}
       </dl>
       <p className="text-xs text-muted-foreground">Runs as you and follows the company’s accounting rules.</p>
-      <div className="flex gap-2">
-        <Button size="sm" disabled={disabled} onClick={() => onAnswer(true)}>Approve</Button>
-        <Button size="sm" variant="outline" disabled={disabled} onClick={() => onAnswer(false)}>Deny</Button>
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" disabled={disabled} onClick={() => onAnswer(false)}>Deny</Button>
+        <Button disabled={disabled} onClick={() => onAnswer(true)}>Approve</Button>
       </div>
     </div>
   );
@@ -385,7 +388,7 @@ export function AgentChat({ threadId, folderId, initialMessages = [], onNavigate
                       {m.role === "user" ? (
                         <Message align="end">
                           <MessageContent>
-                            <Bubble variant="tinted" align="end">
+                            <Bubble variant="default" align="end">
                               <BubbleContent className="whitespace-pre-wrap">{m.parts.map((p) => (p.type === "text" ? p.text : "")).join("")}</BubbleContent>
                             </Bubble>
                           </MessageContent>

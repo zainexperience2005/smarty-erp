@@ -86,7 +86,7 @@ export function ReportsCatalogScreen() {
   ].filter((x) => !query || `${x.name} ${x.description}`.toLowerCase().includes(query));
 
   return (
-    <ScreenFrame className="max-w-5xl">
+    <ScreenFrame wide>
       <PageHeader crumbs={[REPORTS_CRUMB, { label: "Standard reports" }]} title="Reports" description="Posted entries only. Ledger reports are in PKR; ageing keeps each document's currency."
         actions={<Button variant="outline" onClick={() => assistant.open()}><Sparkles aria-hidden /> Ask a question</Button>}
       />
@@ -95,13 +95,28 @@ export function ReportsCatalogScreen() {
         <Input aria-label="Find a report" placeholder="Type report name here" value={q} onChange={(e) => setQ(e.target.value)} className="h-10 rounded-full pl-9" autoFocus />
       </div>
 
-      <CatalogSection title="Favourites">
+      <section aria-labelledby="sec-fav" className="flex flex-col gap-3">
+        <h2 id="sec-fav" className="text-lg font-semibold tracking-tight">
+          Favourites
+        </h2>
         {favourites.length === 0 ? (
-          <p className="px-4 py-3 text-sm text-muted-foreground">{fav.loading ? "Loading…" : "Star a report to keep it here."}</p>
+          <p className="rounded-xl border border-dashed bg-card px-4 py-5 text-sm text-muted-foreground">{fav.loading ? "Loading…" : "Star a report to keep it here."}</p>
         ) : (
-          favourites.map((r) => <ReportLine key={r.slug} r={r} fav={fav} />)
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {favourites.map((r) => (
+              <div key={r.slug} className="flex items-center gap-2 rounded-xl border bg-card px-3 py-2 shadow-card transition-all hover:-translate-y-px hover:border-primary/30 hover:shadow-md">
+                <Button variant="ghost" size="icon" onClick={() => fav.toggle(r.slug)} aria-label={`Remove ${r.name} from favourites`}>
+                  <Star className="fill-amber-500 text-amber-500" aria-hidden />
+                </Button>
+                <Link href={`/app/reports/${r.slug}`} className="min-w-0 flex-1 truncate font-semibold outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring">
+                  {r.name}
+                </Link>
+              </div>
+            ))}
+          </div>
         )}
-      </CatalogSection>
+      </section>
+      <div className="grid items-start gap-4 lg:grid-cols-2">
       {SECTIONS.map((section) => {
         const items = REPORTS.filter((r) => r.section === section && match(r));
         const more = extras.filter((x) => x.section === section);
@@ -123,6 +138,7 @@ export function ReportsCatalogScreen() {
           </CatalogSection>
         );
       })}
+      </div>
       {query && !REPORTS.some(match) && !extras.length && <p className="text-muted-foreground">No report matches “{q}”.</p>}
     </ScreenFrame>
   );
@@ -130,11 +146,11 @@ export function ReportsCatalogScreen() {
 
 function CatalogSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={`sec-${title}`}>
-      <h2 id={`sec-${title}`} className="mb-2 text-lg font-semibold">
+    <section aria-labelledby={`sec-${title}`} className="overflow-hidden rounded-xl border bg-card shadow-card">
+      <h2 id={`sec-${title}`} className="border-b px-5 py-4 text-base font-semibold tracking-tight">
         {title}
       </h2>
-      <div className="divide-y rounded-xl border bg-card">{children}</div>
+      <div className="divide-y">{children}</div>
     </section>
   );
 }
@@ -145,10 +161,10 @@ function ReportLine({ r, fav }: { r: ReportDef; fav: ReturnType<typeof useFavour
   return (
     <div className="flex items-center gap-3 px-4 py-2.5">
       <Button variant="ghost" size="icon" onClick={() => fav.toggle(r.slug)} aria-pressed={starred} aria-label={starred ? `Remove ${r.name} from favourites` : `Add ${r.name} to favourites`}>
-        <Star className={cn(starred && "fill-primary text-primary")} aria-hidden />
+        <Star className={cn(starred ? "fill-amber-500 text-amber-500" : "text-muted-foreground")} aria-hidden />
       </Button>
       <Link href={`/app/reports/${r.slug}`} className="min-w-0 flex-1 rounded-sm text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <span className="font-medium text-brand-dark hover:underline">{r.name}</span>
+        <span className="font-medium text-foreground hover:text-primary">{r.name}</span>
         <span className="block text-xs text-muted-foreground">{r.description}</span>
       </Link>
       <DropdownMenu>
@@ -328,10 +344,10 @@ function Report({ S, def }: { S: ErpData; def: ReportDef }) {
         )}
       </FilterBar>
 
-      <article className={cn("overflow-hidden rounded-xl border bg-card shadow-xs print:rounded-none print:border-0 print:shadow-none", (LANDSCAPE_REPORTS.has(def.slug) || result.cols.length > 7) && "print-landscape")}>
-        <header className="border-b px-4 py-5 text-center">
-          <p className="text-sm text-muted-foreground">{S.config.name || "Smarty ERP"}</p>
-          <h2 className="text-xl font-bold">{custom?.name ?? def.name}</h2>
+      <article className={cn("overflow-hidden rounded-xl border bg-card shadow-card print:rounded-none print:border-0 print:shadow-none", (LANDSCAPE_REPORTS.has(def.slug) || result.cols.length > 7) && "print-landscape")}>
+        <header className="mx-6 border-b px-4 pt-7 pb-5 text-center">
+          <h2 className="text-2xl font-semibold tracking-tight">{custom?.name ?? def.name}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{S.config.name || "Smarty ERP"}</p>
           {def.party === "customer" && party && <p className="text-sm">{S.parties.find((p) => p.id === party && p.type === "Customer")?.name}</p>}
           <p className="text-sm text-muted-foreground">{period}</p>
           {rowFilter && <p className="hidden text-sm print:block">Only rows containing “{rowFilter}”</p>}
@@ -364,9 +380,9 @@ function Report({ S, def }: { S: ErpData; def: ReportDef }) {
                       data-total={r.kind === "total" || r.kind === "subtotal" ? "" : undefined}
                       className={cn(
                         clickable && "cursor-pointer",
-                        r.kind === "section" && "bg-muted/40 font-semibold hover:bg-muted/40",
-                        r.kind === "subtotal" && "font-semibold",
-                        r.kind === "total" && "border-t-2 border-foreground/20 font-bold hover:bg-transparent",
+                        r.kind === "section" && "bg-muted/60 text-[13px] font-semibold hover:bg-muted/60",
+                        r.kind === "subtotal" && "font-semibold [&_td:not(:first-child)]:text-primary",
+                        r.kind === "total" && "bg-success-soft/70 text-base font-bold hover:bg-success-soft/70 [&_td:not(:first-child)]:text-success",
                       )}
                     >
                       {r.cells.map((v, i) => (

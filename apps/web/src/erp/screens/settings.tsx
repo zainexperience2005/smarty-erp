@@ -58,7 +58,7 @@ export function SettingsScreen({ tab }: { tab: Tab }) {
             aria-current={t.id === tab ? "page" : undefined}
             className={cn(
               "-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              t.id === tab ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              t.id === tab ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
             {t.label}
@@ -74,7 +74,7 @@ export function SettingsScreen({ tab }: { tab: Tab }) {
 
 function Panel({ title, description, children, id }: { title: string; description?: ReactNode; children: ReactNode; id?: string }) {
   return (
-    <section id={id} className="scroll-mt-20 rounded-xl border bg-card p-4 md:p-5">
+    <section id={id} className="scroll-mt-20 rounded-xl border bg-card p-5 shadow-card md:p-6">
       <SectionTitle>{title}</SectionTitle>
       {description && <p className="-mt-1 mb-4 text-sm text-muted-foreground">{description}</p>}
       {children}
@@ -85,7 +85,7 @@ function Panel({ title, description, children, id }: { title: string; descriptio
 function Company({ S }: { S: ErpData }) {
   const owner = S.currentUser.isOwner;
   return (
-    <div className="flex flex-col gap-5">
+    <div className="grid items-start gap-5 xl:grid-cols-2">
       <Panel title="Company">
         <DetailGrid
           items={[
