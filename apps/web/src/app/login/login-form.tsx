@@ -17,7 +17,7 @@ function messageFor(code: string | null) {
 }
 
 const noSubscribe = () => () => {};
-/** The Mac app adds "CrossyERPDesktop" to its user agent (apps/desktop/src-tauri/src/lib.rs). */
+/** The desktop app (Windows and Mac) adds "CrossyERPDesktop" to its user agent (apps/desktop/src-tauri/src/lib.rs). */
 function useIsDesktopApp() {
   return useSyncExternalStore(
     noSubscribe,

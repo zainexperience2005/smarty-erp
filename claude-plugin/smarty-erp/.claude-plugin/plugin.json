@@ -1,8 +1,8 @@
 {
   "name": "smarty-erp",
-  "version": "1.0.0",
-  "description": "Connects Claude to Smarty ERP: read reports, transactions, contacts and records across your companies, and create, update or delete records with your approval.",
+  "version": "1.1.0",
+  "description": "Connects Claude to Smarty ERP: read reports, transactions, contacts and records across your companies, create, update or delete records with your approval, and keep exports and memos in the Smarty ERP System folder in Google Drive.",
   "author": { "name": "Smarty ERP" },
   "homepage": "https://smarty-erp-zain.vercel.app",
-  "keywords": ["erp", "accounting", "finance", "pkr"]
+  "keywords": ["erp", "accounting", "finance", "pkr", "google-drive"]
 }

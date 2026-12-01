@@ -11,7 +11,7 @@ export const METHOD_LABEL: Record<string, string> = { google: "Google (web)", de
 export function describeDevice(ua: string | null | undefined): string {
   const s = ua ?? "";
   if (!s) return "Unknown device";
-  if (s.includes("CrossyERPDesktop")) return "Smarty ERP for Mac";
+  if (s.includes("CrossyERPDesktop")) return /windows/i.test(s) ? "Smarty ERP for Windows" : "Smarty ERP for Mac";
   const os = /iPhone/.test(s)
     ? "iPhone"
     : /iPad/.test(s)

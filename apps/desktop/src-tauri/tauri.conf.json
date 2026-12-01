@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Crossy ERP",
-  "version": "1.0.1",
-  "identifier": "com.crossygames.erp",
+  "productName": "Smarty ERP",
+  "version": "1.1.0",
+  "identifier": "com.smartyerp.desktop",
   "build": {
     "frontendDist": "../dist"
   },
@@ -15,13 +15,10 @@
   },
   "bundle": {
     "active": true,
-    "targets": [
-      "app",
-      "dmg"
-    ],
+    "targets": "all",
     "category": "Business",
-    "shortDescription": "Crossy Games ERP",
-    "copyright": "\u00a9 Crossy Games",
+    "shortDescription": "Smarty ERP",
+    "copyright": "© Smarty ERP",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -32,6 +29,14 @@
     "macOS": {
       "minimumSystemVersion": "10.15",
       "signingIdentity": "-"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
     }
   }
 }
