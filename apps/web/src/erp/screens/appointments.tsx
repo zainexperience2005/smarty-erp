@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PageHeader, FilterBar, printPage } from "../kit";
 import { SelectInput, TextAreaInput, TextInput, type Option } from "../kit/fields";
 import { APPOINTMENT_STATUSES, type Appointment } from "../lib/appointments";
@@ -31,34 +30,55 @@ function AppointmentList({ data }: { data: ErpData }) {
     <ScreenFrame>
       <PageHeader title="Appointments" description="All times are in Pakistan time."
         crumbs={[{ label: "Customer Hub", href: "/app/customer-hub" }, { label: "Appointments" }]}
-        actions={<Button onClick={() => dialog("Schedule appointment", <AppointmentForm data={data} />)}>Schedule appointment</Button>}
+        primary={<Button size="lg" onClick={() => dialog("Schedule appointment", <AppointmentForm data={data} />)}>Schedule appointment</Button>}
       />
       <FilterBar onPrint={printPage} />
       <div className="grid gap-3 sm:max-w-lg sm:grid-cols-2" data-print="hide" data-print-filters>
         <TextInput label="Search appointments" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
         <SelectInput label="Status" value={status} options={[["", "All statuses"], ...APPOINTMENT_STATUSES]} onChange={(event) => setStatus(event.target.value)} />
       </div>
-      <div className="overflow-hidden rounded-xl border bg-card">
-        <Table>
-          <TableHeader><TableRow><TableHead>Appointment</TableHead><TableHead>Contact</TableHead><TableHead>Date and time</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
-          <TableBody>
-            {rows.map((appointment) => {
-              const contact = contactNames.get(appointment.customer ?? appointment.lead ?? "") ?? "—";
-              return (
-                <TableRow key={appointment.id}>
-                  <TableCell>
-                    <Button variant="link" size="sm" className="h-auto px-0 text-left text-brand-dark"
-                      onClick={() => dialog(appointment.title, <AppointmentDetails data={data} appointment={appointment} contact={contact} />)}>{appointment.title}</Button>
-                  </TableCell>
-                  <TableCell>{contact}</TableCell>
-                  <TableCell className="tabular-nums">{appointment.date} · {appointment.start_time}–{appointment.end_time}</TableCell>
-                  <TableCell><Badge variant="secondary">{appointment.status}</Badge></TableCell>
-                </TableRow>
-              );
-            })}
-            {!rows.length && <TableRow><TableCell colSpan={4} className="py-8 text-center text-muted-foreground">No appointments match these filters.</TableCell></TableRow>}
-          </TableBody>
-        </Table>
+      <div className="flex flex-col gap-5">
+        {[...new Set([...rows].sort((a, b) => `${a.date}${a.start_time}`.localeCompare(`${b.date}${b.start_time}`)).map((a) => a.date))].map((day) => {
+          const list = rows.filter((a) => a.date === day).sort((a, b) => a.start_time.localeCompare(b.start_time));
+          const label = new Date(day + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "2-digit", month: "short", year: "numeric" });
+          return (
+            <section key={day} className="flex flex-col gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+                <span className="rounded-md bg-accent px-2 py-0.5 text-accent-foreground">{label}</span>
+                <span className="text-xs font-normal">{list.length} {list.length === 1 ? "appointment" : "appointments"}</span>
+              </h2>
+              <ul className="flex flex-col gap-2">
+                {list.map((appointment) => {
+                  const contact = contactNames.get(appointment.customer ?? appointment.lead ?? "") ?? "—";
+                  return (
+                    <li key={appointment.id}>
+                      <button
+                        type="button"
+                        className="flex w-full items-center gap-4 rounded-xl border bg-card p-4 text-left shadow-card outline-none transition-all hover:-translate-y-px hover:border-primary/30 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring"
+                        onClick={() => dialog(appointment.title, <AppointmentDetails data={data} appointment={appointment} contact={contact} />)}
+                      >
+                        <span className="flex w-20 shrink-0 flex-col text-sm tabular-nums">
+                          <span className="font-bold text-primary">{appointment.start_time}</span>
+                          <span className="text-xs text-muted-foreground">to {appointment.end_time}</span>
+                        </span>
+                        <span className="h-10 w-px bg-border" aria-hidden />
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="truncate font-semibold">{appointment.title}</span>
+                          <span className="truncate text-xs text-muted-foreground">
+                            {contact}
+                            {appointment.location ? ` · ${appointment.location}` : ""}
+                          </span>
+                        </span>
+                        <Badge variant="secondary">{appointment.status}</Badge>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+        {!rows.length && <p className="rounded-xl border border-dashed bg-card py-8 text-center text-sm text-muted-foreground">No appointments match these filters.</p>}
       </div>
     </ScreenFrame>
   );
