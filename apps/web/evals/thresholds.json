@@ -1,0 +1,7 @@
+{
+  "toolCorrectness": 1,
+  "argumentCorrectness": 0.8,
+  "taskCompletion": 0.8,
+  "answerRelevancy": 0.8,
+  "faithfulness": 0.8
+}

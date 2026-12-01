@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2321efa3-179b-4d24-87f4-fbb0b2c7fd1a",
+  "prevIds": [
+    "bbf383e9-aeb9-4234-85c7-9883ae0534dd"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "statements",
+        "value_date"
+      ],
+      "writes": [
+        "s|col|public.statements.value_date",
+        "n|col|public.statements.value_date",
+        "e|col|public.statements.value_date"
+      ],
+      "reads": [
+        "n|tbl|public.statements",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "statements",
+        "balance"
+      ],
+      "writes": [
+        "s|col|public.statements.balance",
+        "n|col|public.statements.balance",
+        "e|col|public.statements.balance"
+      ],
+      "reads": [
+        "n|tbl|public.statements",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "statements",
+        "name": "value_date",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "statements",
+        "name": "balance",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

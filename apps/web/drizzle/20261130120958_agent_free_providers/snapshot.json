@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0723c795-580f-4b9a-87b0-ea29a49c9b5f",
+  "prevIds": [
+    "2321efa3-179b-4d24-87f4-fbb0b2c7fd1a"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "agent_api_keys"
+      ],
+      "writes": [
+        "s|ck|public.agent_api_keys.agent_api_keys_provider_valid"
+      ],
+      "reads": [
+        "n|tbl|public.agent_api_keys",
+        "n|sch|public",
+        "n|col|public.agent_api_keys.provider",
+        "e|col|public.agent_api_keys.provider"
+      ],
+      "sqlHash": "e1f0a936e58ca68b"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "agent_models"
+      ],
+      "writes": [
+        "s|ck|public.agent_models.agent_models_provider_valid"
+      ],
+      "reads": [
+        "n|tbl|public.agent_models",
+        "n|sch|public",
+        "n|col|public.agent_models.provider",
+        "e|col|public.agent_models.provider"
+      ],
+      "sqlHash": "d8c7b596a57371b6"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"agent_api_keys\",\"agent_api_keys_provider_valid\"]",
+      "set": {
+        "value": "\"provider\" IN ('openai', 'anthropic', 'ai_gateway', 'confident', 'groq', 'openrouter')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"agent_models\",\"agent_models_provider_valid\"]",
+      "set": {
+        "value": "\"provider\" IN ('openai', 'anthropic', 'ai_gateway', 'groq', 'openrouter')"
+      }
+    }
+  ]
+}

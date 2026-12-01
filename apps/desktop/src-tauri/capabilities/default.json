@@ -1,0 +1,18 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The ERP window loads the hosted web app. The only native feature it may call is desktop notifications.",
+  "windows": [
+    "main"
+  ],
+  "remote": {
+    "urls": [
+      "https://crossy-games-erp.vercel.app/*",
+      "http://localhost:3000/*"
+    ]
+  },
+  "permissions": [
+    "core:default",
+    "notification:default"
+  ]
+}

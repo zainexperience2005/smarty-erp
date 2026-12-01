@@ -1,0 +1,17 @@
+{
+  "name": "crossy-erp-desktop",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Crossy Games ERP for macOS — a native Tauri window around the hosted web app.",
+  "scripts": {
+    "dev": "CROSSY_ERP_URL=${CROSSY_ERP_URL:-http://localhost:3000} tauri dev",
+    "dev:live": "CROSSY_ERP_URL=https://crossy-games-erp.vercel.app tauri dev",
+    "build": "tauri build",
+    "build:arm64": "tauri build --target aarch64-apple-darwin",
+    "build:universal": "tauri build --target universal-apple-darwin",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.6"
+  }
+}

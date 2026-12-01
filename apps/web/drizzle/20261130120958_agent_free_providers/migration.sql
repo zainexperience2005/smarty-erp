@@ -1,0 +1,2 @@
+ALTER TABLE "agent_api_keys" DROP CONSTRAINT "agent_api_keys_provider_valid", ADD CONSTRAINT "agent_api_keys_provider_valid" CHECK ("provider" IN ('openai', 'anthropic', 'ai_gateway', 'confident', 'groq', 'openrouter'));--> statement-breakpoint
+ALTER TABLE "agent_models" DROP CONSTRAINT "agent_models_provider_valid", ADD CONSTRAINT "agent_models_provider_valid" CHECK ("provider" IN ('openai', 'anthropic', 'ai_gateway', 'groq', 'openrouter'));

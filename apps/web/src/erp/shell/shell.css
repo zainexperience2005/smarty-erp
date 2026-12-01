@@ -1,0 +1,188 @@
+/* New shell styles (Phase 0.3). Not part of the legacy layer, so they apply everywhere. */
+
+/* Icon rail + sidebar: the shadcn sidebar is position:fixed at left:0; on desktop it sits right of the 64px rail. */
+@media (min-width: 768px) {
+  .app-shell [data-slot="sidebar-container"][data-side="left"] {
+    left: var(--rail-width);
+  }
+  .app-shell [data-slot="sidebar"][data-collapsible="offcanvas"] [data-slot="sidebar-container"][data-side="left"] {
+    left: calc(var(--rail-width) - var(--sidebar-width));
+  }
+}
+
+/* Stacking: full-page forms (z-40) sit above the shell; dialogs (50), toasts (60) and the busy bar (70) stay above them. */
+
+/*
+ * Print / save as PDF (CLAUDE.md Phase 11.2): only the content, every row and column, on clean A4 pages.
+ * Rules live here, not in screens. Mark anything screen-only with data-print="hide".
+ */
+@page {
+  size: A4;
+  margin: 12mm 10mm 14mm;
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font: 8pt system-ui, sans-serif;
+    color: #555;
+  }
+}
+/* Wide content: P&L by month, General ledger, lists with more than 7 printed columns (.print-landscape). */
+@page landscape {
+  size: A4 landscape;
+}
+
+@media print {
+  /* Shell, filter bars and floating UI. */
+  .app-shell [data-slot="sidebar"],
+  .app-shell nav[aria-label="Apps"],
+  .app-shell [data-topbar],
+  .app-shell [data-rail-spacer],
+  .app-shell [role="toolbar"],
+  [data-print="hide"],
+  [data-slot="breadcrumb"],
+  [data-slot="toast-portal"],
+  [data-slot="toast-viewport"] {
+    display: none !important;
+  }
+  html,
+  body,
+  .app-shell,
+  .app-shell [data-slot="sidebar-inset"] {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  /* On <body>, not the content box: a page-type change mid-document starts an extra (blank) page. */
+  body:has(.print-landscape) {
+    page: landscape;
+  }
+  /* The shell is at least one screen tall (min-h-svh); on paper that spills onto a blank last page. */
+  .app-shell,
+  .app-shell [data-slot="sidebar-inset"] {
+    min-height: 0 !important;
+    height: auto !important;
+  }
+  /* Tabs that switch the view are screen controls; the chosen one prints in the header ("View: …"). */
+  .app-shell [data-slot="sidebar-inset"] [role="tablist"] {
+    display: none !important;
+  }
+
+  /* No shadows, tints, rounded cards or scroll boxes: everything prints at full size. */
+  .app-shell [data-slot="sidebar-inset"] * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    scrollbar-width: none !important;
+  }
+  .app-shell [data-slot="sidebar-inset"] :is(div, section, article, header, footer, table, thead, tbody, tr, th, td):not([data-slot="chart"] *) {
+    background-color: transparent !important;
+  }
+  .app-shell [data-slot="sidebar-inset"] :is([data-slot="table-container"], .overflow-hidden, .overflow-x-auto, .overflow-auto, .overflow-y-auto) {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+  /* Table cards print as plain tables. */
+  .app-shell [data-slot="sidebar-inset"] :is(.rounded-lg, .rounded-xl):has(> [data-slot="table-container"]) {
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+  .app-shell [data-slot="sidebar-inset"] .truncate {
+    white-space: normal !important;
+    text-overflow: clip !important;
+  }
+
+  /* Tables: page width, wrapped text, 9 pt, header repeated on every page, rows never split. */
+  .app-shell [data-slot="sidebar-inset"] table {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 9pt;
+    border-collapse: collapse;
+  }
+  .app-shell [data-slot="sidebar-inset"] :is(th, td) {
+    height: auto !important;
+    padding: 3pt 4pt !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+    color: #000 !important;
+  }
+  .app-shell [data-slot="sidebar-inset"] th {
+    font-weight: 600;
+    border-bottom: 1px solid #000 !important;
+  }
+  .app-shell [data-slot="sidebar-inset"] td {
+    border-bottom: 0.5pt solid #ccc;
+  }
+  thead {
+    display: table-header-group;
+  }
+  tfoot {
+    display: table-footer-group;
+  }
+  tr {
+    break-inside: avoid;
+  }
+  /* Totals stay with the row above them. */
+  tr[data-total] {
+    break-before: avoid;
+  }
+  .app-shell [data-slot="sidebar-inset"] tr[data-total] td {
+    border-top: 1px solid #000;
+    font-weight: 700;
+  }
+
+  /* Links, buttons in cells and status badges print as plain dark text. */
+  .app-shell [data-slot="sidebar-inset"] :is(a, button, .text-brand-dark, .text-primary, .text-muted-foreground) {
+    color: #000 !important;
+    text-decoration: none !important;
+  }
+  .app-shell [data-slot="sidebar-inset"] [data-slot="badge"] {
+    background: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    color: #000 !important;
+    font-weight: 500;
+  }
+  /* Action buttons (New…, Upload, Add item, Receive payment). Link buttons inside table cells are content. */
+  .app-shell [data-slot="sidebar-inset"] [data-slot="button"]:not(td *),
+  .app-shell [data-slot="sidebar-inset"] [data-print-empty] [data-slot="button"],
+  .app-shell [data-slot="sidebar-inset"] input[type="file"] {
+    display: none !important;
+  }
+  .app-shell [data-slot="sidebar-inset"] [data-slot="checkbox"] {
+    display: none !important;
+  }
+  /* Card pages (Dashboards, KPIs, Cash flow, overviews): cards in two columns, charts full width. */
+  .app-shell [data-print-grid] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8pt !important;
+  }
+  .app-shell [data-print-grid] > * {
+    break-inside: avoid;
+  }
+  .app-shell [data-print-grid] > :has([data-slot="chart"]:not([data-print-inline])) {
+    grid-column: 1 / -1;
+  }
+  .app-shell [data-slot="sidebar-inset"] :is(.rounded-xl, [data-slot="card"]):not(:has(table)) {
+    break-inside: avoid;
+  }
+  /* Charts keep their screen size until Recharts measures again; scale the SVG to the card instead. */
+  /* Recharts 3 measures through an inner 0×0 box; on paper every layer takes the card width and
+     the SVG keeps its proportions through its viewBox. */
+  .app-shell [data-slot="chart"] .recharts-responsive-container,
+  .app-shell [data-slot="chart"] .recharts-responsive-container > div,
+  .app-shell [data-slot="chart"] .recharts-wrapper {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+  }
+  .app-shell [data-slot="chart"] .recharts-surface {
+    width: 100% !important;
+    height: auto !important;
+  }
+  .app-shell [data-slot="chart"] * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .app-shell [data-print-header] {
+    margin-bottom: 6pt;
+  }
+}

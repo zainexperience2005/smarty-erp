@@ -1,0 +1,49 @@
+# Crossy ERP monorepo — repo-wide ignores.
+# apps/web/.gitignore and apps/desktop/.gitignore add app-specific rules.
+
+# dependencies
+node_modules/
+
+# secrets — never commit real env files (the templates are kept)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# build output
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+.vercel/
+
+# Tauri / Rust build output (apps/desktop/dist is source — keep it)
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+*.dmg
+!apps/web/public/downloads/Crossy-ERP-macOS-arm64.dmg
+
+# build archives / exports
+*.tgz
+*.zip
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
