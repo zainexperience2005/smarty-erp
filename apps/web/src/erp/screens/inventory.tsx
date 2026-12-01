@@ -53,16 +53,41 @@ export function InventoryScreen() {
           primary={currentUser.isOwner && <Button disabled={!options.length} onClick={() => adjust(options)}>Adjust stock</Button>} />
         <FilterBar onPrint={printPage} />
         {missingLines && <p className="text-sm text-muted-foreground">Older receipts and invoices without item lines are excluded. Use a physical count to reconcile opening stock.</p>}
+        <div className="grid gap-4 sm:grid-cols-3">
+          {(
+            [
+              ["Stock items", stock.length, "bg-accent text-primary"],
+              ["In stock", stock.filter(({ id }) => (balances.get(id)?.quantity ?? 0n) > 0n).length, "bg-success-soft text-success"],
+              ["Out of stock or short", stock.filter(({ id }) => (balances.get(id)?.quantity ?? 0n) <= 0n).length, "bg-danger-soft text-destructive"],
+            ] as const
+          ).map(([label, n, tone]) => (
+            <div key={label} className="flex items-center justify-between rounded-xl border bg-card p-4 shadow-card">
+              <span className="flex flex-col gap-1">
+                <span className="text-[13px] font-medium text-muted-foreground">{label}</span>
+                <span className="text-2xl font-bold tabular-nums">{n}</span>
+              </span>
+              <span className={"size-3 rounded-full " + tone.split(" ")[0]} aria-hidden />
+            </div>
+          ))}
+        </div>
         <SimpleTable cols={["Item", "SKU", "On hand", "Status", "FIFO value"]} rows={stock.map(({ id, name, sku }) => {
           const balance = balances.get(id);
           const value = balance?.value;
           const quantity = balance?.quantity ?? 0n;
-          return [name, sku ?? "—", displayStockQuantity(quantity), quantity < 0n ? "Short" : quantity === 0n ? "Out of stock" : "In stock",
+          const status = quantity < 0n ? "Short" : quantity === 0n ? "Out of stock" : "In stock";
+          return [
+            <span key="n" className="font-medium">{name}</span>,
+            <span key="s" className="font-mono text-[13px] text-muted-foreground">{sku ?? "—"}</span>,
+            <span key="q" className="font-semibold tabular-nums">{displayStockQuantity(quantity)}</span>,
+            <span key="st" className={"inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold " + (quantity > 0n ? "bg-success-soft text-success" : quantity === 0n ? "bg-warning-soft text-warning" : "bg-danger-soft text-destructive")}>
+              <span className="size-1.5 rounded-full bg-current" aria-hidden />
+              {status}
+            </span>,
             value == null ? "Unavailable" : value <= BigInt(Number.MAX_SAFE_INTEGER) ? money(Number(value)) : `PKR ${value / 100n}.${(value % 100n).toString().padStart(2, "0")}`];
         })} />
         <SectionTitle>Open purchase orders</SectionTitle>
         <SimpleTable cols={["Order", "Date", "Supplier", "Ordered value", "Unreceived value"]} empty="No open purchase orders." rows={orders.map(({ order, remaining }) => [
-          <Link key={order.id} className="font-medium underline underline-offset-4" href={editTxnPath(order.type, order.id)}>{order.number}</Link>,
+          <Link key={order.id} className="font-mono text-[13px] font-medium text-primary hover:underline" href={editTxnPath(order.type, order.id)}>{order.number}</Link>,
           order.date, suppliers.get(order.party ?? "") ?? "—", `${order.currency} ${fmt(order.amount)}`, `${order.currency} ${fmt(remaining)}`,
         ])} />
         <SectionTitle>Stock adjustments</SectionTitle>

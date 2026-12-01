@@ -39,7 +39,23 @@ export function EmployeesScreen() {
     <ScreenFrame>
       <PageHeader title="Employees" primary={currentUser.isOwner && <Button onClick={create}>New employee</Button>} />
       <FilterBar onPrint={printPage} />
-      <SimpleTable cols={["Name", "Work email"]} rows={employees.map(({ name, email }) => [name, email ?? "—"])} />
+      <SimpleTable
+        cols={["Name", "Work email"]}
+        rows={employees.map(({ name, email }) => [
+          <span key="n" className="flex items-center gap-2.5 font-medium">
+            <span className="flex size-8 items-center justify-center rounded-full bg-accent text-xs font-bold text-primary" aria-hidden>
+              {name
+                .split(" ")
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((w) => w[0]!.toUpperCase())
+                .join("")}
+            </span>
+            {name}
+          </span>,
+          email ?? "—",
+        ])}
+      />
     </ScreenFrame>
   )}</WithData>;
 }
@@ -87,7 +103,16 @@ export function TimeActivitiesScreen() {
           <h2 id="weekly-timesheet" className="mb-2 font-semibold">Weekly timesheet</h2>
           <SimpleTable cols={["Employee", ...week.map((day) => day.label), "Total"]} rows={employees.map(({ id, name }) => {
             const minutes = week.map((day) => totals.get(id)?.get(day.key) ?? 0);
-            return [name, ...minutes.map(hours), hours(minutes.reduce((sum, value) => sum + value, 0))];
+            const total = minutes.reduce((sum, value) => sum + value, 0);
+            return [
+              <span key="n" className="font-medium">{name}</span>,
+              ...minutes.map((m, i) => (
+                <span key={i} className={m ? "inline-flex min-w-12 justify-center rounded-md bg-accent px-2 py-1 font-semibold text-accent-foreground tabular-nums" : "inline-flex min-w-12 justify-center text-muted-foreground"}>
+                  {m ? hours(m) : "—"}
+                </span>
+              )),
+              <span key="t" className="font-bold text-primary tabular-nums">{hours(total)}</span>,
+            ];
           })} />
         </section>
         <section aria-labelledby="weekly-time-report">
