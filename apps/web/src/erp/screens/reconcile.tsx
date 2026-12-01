@@ -423,15 +423,6 @@ function Workspace({ S, r, account }: { S: ErpData; r: Reconciliation; account: 
   );
 }
 
-function Stat({ label, value, bare }: { label: string; value: number; bare?: boolean }) {
-  return (
-    <div className={cn("flex flex-col", !bare && "justify-center bg-card p-4")}>
-      <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</span>
-      <span className={cn("font-semibold tabular-nums", bare ? "text-base" : "text-2xl")}>{fmt(value)}</span>
-    </div>
-  );
-}
-
 function EditInfo({ r, onSave }: { r: Reconciliation; onSave: (v: { ending: string; statement_date: string }) => Promise<boolean> }) {
   const { close } = useUI();
   const [ending, setEnding] = useState(toInput(r.ending));
