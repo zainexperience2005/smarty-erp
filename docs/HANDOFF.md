@@ -16,14 +16,18 @@ Where the work stands, for a cloud session that continues from GitHub. Productio
 |---|---|---|
 | Group | All companies, Home, Sign-in, Invoices list | Done |
 | Accounting | Bank transactions (account cards), Chart of accounts (type pills), Reconcile (summary cards), Receipts (card grid) | Done |
-| Accounting | Rules, Recurring, Journal entries, Account history, Reclassify | Kit styling only. Compare with `accounting_*` designs; e.g. coloured type pills on Recurring, the auto-add switch column on Rules |
+| Accounting | Rules (switch, category pills), Recurring (type pills), Journal (indigo numbers) | Done |
+| Accounting | Account history, Reclassify | Kit styling only (`accounting_*`) |
 | Expenses & Bills | Supplier detail (header card, open bills), Purchase cycle (step cards) | Done |
 | Expenses & Bills | Expense transactions, Suppliers, Bills, Bill payments, Quotations, Mileage | Kit styling only (`expenses_*` designs) |
 | Sales | Sales cycle cards, Invoices | Done |
-| Sales | Overview, Sales transactions, Orders, Deliveries, Payments, Credit notes, Products & services | Kit styling only (`sales_*`). The Overview could get the 2-bar invoiced vs collected chart and the top-customers card from `sales_overview` |
+| Sales | Overview (invoiced vs collected, collection rate) | Done |
+| Sales | Sales transactions, Orders, Deliveries, Payments, Credit notes, Products & services | Kit styling only (`sales_*`) |
 | Customer Hub | Overview (funnel cards, deals to watch), Opportunities (kanban), Customer detail | Done |
-| Customer Hub | Customers, Leads, Estimates, Proposals, Contracts, Appointments | Kit styling only (`customer_hub_*`; Appointments could become an agenda grouped by day) |
-| Inventory / Team | Inventory, Purchase orders, Item receipts, Employees, Time activities | Kit styling only (`inventory_*`, `team_*`; timesheet grid in `team_time_activities`) |
+| Customer Hub | Appointments (agenda by day) | Done |
+| Customer Hub | Customers, Leads, Estimates, Proposals, Contracts | Kit styling only (`customer_hub_*`) |
+| Inventory / Team | Inventory (stock tiles, status pills), Employees (avatars), Timesheet (hour chips) | Done |
+| Inventory | Purchase orders, Item receipts | Kit styling only |
 | Projects | Project profit cards | Done |
 | Reports | Catalog (section cards, favourite tiles), Report sheet | Done |
 | Reports | Custom, Management pack, KPIs, Dashboards, Cash flow, Budgets | Kit styling only (`reports_*`) |
@@ -34,7 +38,7 @@ Where the work stands, for a cloud session that continues from GitHub. Productio
 ## Open items
 1. Finish the "kit styling only" rows above, one app per commit. Check each at 1440 px and 390 px.
 2. Confirm the Mac build workflow publishes `Smarty-ERP-macOS-AppleSilicon.dmg` (its first run built the DMG but failed to push; the publish step has since been fixed).
-3. Inngest: open the Inngest dashboard and confirm the app synced with its functions (recurring transactions, agent jobs). `/api/inngest` should answer once the deploy carries the new keys.
+3. Inngest: integration installed; `/api/inngest` answers 401 to unsigned calls (expected). Confirm in the Inngest dashboard that the app synced with its functions.
 4. Google sign-in screen is still in **Testing** (only the CEO is a test user). Publishing it needs the owner in Google Cloud › Google Auth Platform › Audience.
 5. `npm test` needs a disposable Postgres. Never run it against the production Neon branch.
 
