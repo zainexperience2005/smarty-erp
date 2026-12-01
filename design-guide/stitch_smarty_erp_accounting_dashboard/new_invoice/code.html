@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Invoice — Smarty ERP</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-indigo': '#4F46E5',
+        'brand-teal': '#0D9488',
+        'success': '#0F766E',
+        'on-success': '#FFFFFF',
+        'success-container': '#CCFBF1',
+        'on-success-container': '#115E59',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'light-primary': '#4F46E5',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF2FF',
+        'light-on-primary-container': '#312E81',
+        'light-secondary': '#0D9488',
+        'light-on-secondary': '#1D1D1D',
+        'light-secondary-container': '#CCFBF1',
+        'light-on-secondary-container': '#115E59',
+        'light-tertiary': '#7E3000',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCC',
+        'light-on-tertiary-container': '#571F00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#1E293B',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#C7D2FE',
+        'light-shadow': '#0F172A',
+        'light-scrim': '#0F172A',
+        'dark-primary': '#C7D2FE',
+        'dark-on-primary': '#1E1B4B',
+        'dark-primary-container': '#4F46E5',
+        'dark-on-primary-container': '#EEF2FF',
+        'dark-secondary': '#5EEAD4',
+        'dark-on-secondary': '#042F2E',
+        'dark-secondary-container': '#0F766E',
+        'dark-on-secondary-container': '#CCFBF1',
+        'dark-tertiary': '#FFB695',
+        'dark-on-tertiary': '#571F00',
+        'dark-tertiary-container': '#A44100',
+        'dark-on-tertiary-container': '#FFD2BE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F8FAFC',
+        'dark-surface': '#0F172A',
+        'dark-surface-dim': '#0F172A',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#020617',
+        'dark-surface-container-low': '#1E293B',
+        'dark-surface-container': '#334155',
+        'dark-surface-container-high': '#475569',
+        'dark-surface-container-highest': '#64748B',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F8FAFC',
+        'dark-inverse-on-surface': '#0F172A',
+        'dark-inverse-primary': '#4F46E5',
+        'dark-shadow': '#020617',
+        'dark-scrim': '#020617',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Contextual Header -->
+    <header class="h-16 sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-6 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <a href="#" aria-label="Back to Invoices" class="inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Invoices</span>
+        </a>
+        <div class="h-5 w-px bg-light-outline-variant"></div>
+        <div class="flex items-center gap-3">
+          <h1 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">New invoice</h1>
+          <span class="font-mono text-mono-md text-light-primary bg-light-primary-container px-2.5 py-0.5 rounded-full" data-design-text-token="mono-md">INV-2026-0419</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span class="font-label text-label-md text-light-outline" data-design-text-token="label-md">Indus Fabrics Pvt Ltd • PKR</span>
+        <button type="button" aria-label="Close invoice form" class="w-9 h-9 rounded flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Form Container -->
+    <main class="flex-1 p-6 pb-24 max-w-5xl w-full mx-auto flex flex-col gap-6">
+      <!-- Customer & Invoice Metadata Card -->
+      <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-6 shadow-sm flex flex-col gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="flex flex-col gap-4">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Customer</span>
+              <select class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option>Sapphire Textile Mills (NTN 0712490-3)</option>
+                <option>Nishat Linen Retail</option>
+                <option>Gul Ahmed Exports</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Customer email</span>
+              <input type="email" value="accounts@sapphiremills.com.pk" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Invoice date</span>
+              <input type="date" value="2026-12-01" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Due date</span>
+              <input type="date" value="2026-12-16" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Terms</span>
+              <select class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option>Net 15</option>
+                <option>Net 30</option>
+                <option>Due on receipt</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">FBR POS / Reference</span>
+              <input type="text" value="PO-88412-LHR" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Line Items Grid -->
+      <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden flex flex-col">
+        <div class="px-6 py-4 border-b border-light-outline-variant flex items-center justify-between">
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Line items</h2>
+          <span class="font-label text-label-md text-light-outline" data-design-text-token="label-md">Amounts in PKR • GST 18%</span>
+        </div>
+
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+            <tr>
+              <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant w-10">#</th>
+              <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Product / Service</th>
+              <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Description</th>
+              <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right w-24">Qty</th>
+              <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right w-36">Rate (PKR)</th>
+              <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right w-24">GST</th>
+              <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right w-40">Amount (PKR)</th>
+              <th scope="col" class="px-4 py-3 w-10"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-light-surface-container-low">
+            <tr>
+              <td class="px-4 py-3 font-body text-body-sm text-light-outline tabular-nums">1</td>
+              <td class="px-4 py-3">
+                <input type="text" value="Combed Cotton Fabric 40s" aria-label="Product 1" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </td>
+              <td class="px-4 py-3">
+                <input type="text" value="Dyed twill weave, 60-inch width (Meters)" aria-label="Description 1" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </td>
+              <td class="px-4 py-3">
+                <input type="number" value="2500" aria-label="Quantity 1" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 font-body text-body-sm text-light-on-surface text-right tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </td>
+              <td class="px-4 py-3">
+                <input type="text" value="420.00" aria-label="Rate 1" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 font-body text-body-sm text-light-on-surface text-right tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </td>
+              <td class="px-4 py-3 text-right font-body text-body-sm text-light-on-surface-variant tabular-nums">18%</td>
+              <td class="px-4 py-3 text-right font-body text-body-md text-light-on-surface tabular-nums font-medium">1,050,000.00</td>
+              <td class="px-4 py-3 text-right">
+                <button type="button" aria-label="Remove line 1" class="text-light-outline hover:text-light-error">
+                  <span class="material-symbols-outlined text-[18px]">delete</span>
+                </button>
+              </td>
+            </tr>
+
+            <tr>
+              <td class="px-4 py-3 font-body text-body-sm text-light-outline tabular-nums">2</td>
+              <td class="px-4 py-3">
+                <input type="text" value="Poly-Cotton Shirting Roll" aria-label="Product 2" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </td>
+              <td class="px-4 py-3">
+                <input type="text" value="Mercerized finish, Grade A (Meters)" aria-label="Description 2" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </td>
+              <td class="px-4 py-3">
+                <input type="number" value="800" aria-label="Quantity 2" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 font-body text-body-sm text-light-on-surface text-right tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </td>
+              <td class="px-4 py-3">
+                <input type="text" value="350.00" aria-label="Rate 2" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 font-body text-body-sm text-light-on-surface text-right tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </td>
+              <td class="px-4 py-3 text-right font-body text-body-sm text-light-on-surface-variant tabular-nums">18%</td>
+              <td class="px-4 py-3 text-right font-body text-body-md text-light-on-surface tabular-nums font-medium">280,000.00</td>
+              <td class="px-4 py-3 text-right">
+                <button type="button" aria-label="Remove line 2" class="text-light-outline hover:text-light-error">
+                  <span class="material-symbols-outlined text-[18px]">delete</span>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="px-6 py-4 border-t border-light-surface-container-low bg-light-surface-container-lowest">
+          <button type="button" class="inline-flex items-center gap-1.5 rounded border border-light-outline-variant px-3 py-1.5 font-label text-label-md text-light-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-md">Add line item</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Notes & Totals Summary -->
+      <section class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        <div class="md:col-span-7 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-4">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Message on invoice</span>
+            <textarea rows="3" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">Thank you for your business. Please remit payment to Meezan Bank IBAN PK34MEZN0002140104821990.</textarea>
+          </label>
+        </div>
+
+        <div class="md:col-span-5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-3">
+          <div class="flex justify-between font-body text-body-md text-light-on-surface-variant">
+            <span>Subtotal</span>
+            <span class="tabular-nums text-light-on-surface">PKR 1,330,000.00</span>
+          </div>
+          <div class="flex justify-between font-body text-body-md text-light-on-surface-variant">
+            <span>FBR Sales Tax (18%)</span>
+            <span class="tabular-nums text-light-on-surface">PKR 239,400.00</span>
+          </div>
+          <div class="border-t border-light-outline-variant pt-3 flex justify-between items-baseline">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Total (PKR)</span>
+            <span class="font-headline text-headline-lg text-light-primary tabular-nums" data-design-text-token="headline-lg">PKR 1,569,400.00</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Sticky Footer Actions -->
+    <footer class="sticky bottom-0 z-20 bg-light-surface-container-lowest border-t border-light-outline-variant px-6 py-3.5">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-4">
+        <button type="button" class="inline-flex items-center justify-center rounded bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant px-4 py-2 hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Cancel</span>
+        </button>
+        <div class="flex items-center gap-3">
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-2 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant px-4 py-2 shadow-sm hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Save as draft</span>
+          </button>
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 rounded bg-light-primary text-light-on-primary px-5 py-2 shadow-sm hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Save &amp; send</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

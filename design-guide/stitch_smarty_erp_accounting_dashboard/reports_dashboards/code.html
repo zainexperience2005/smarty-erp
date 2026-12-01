@@ -1,0 +1,517 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboards — Smarty ERP</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-indigo': '#4F46E5',
+        'brand-teal': '#0D9488',
+        'success': '#0F766E',
+        'on-success': '#FFFFFF',
+        'success-container': '#CCFBF1',
+        'on-success-container': '#115E59',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'light-primary': '#4F46E5',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF2FF',
+        'light-on-primary-container': '#312E81',
+        'light-secondary': '#0D9488',
+        'light-on-secondary': '#1D1D1D',
+        'light-secondary-container': '#CCFBF1',
+        'light-on-secondary-container': '#115E59',
+        'light-tertiary': '#7E3000',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCC',
+        'light-on-tertiary-container': '#571F00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#1E293B',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#C7D2FE',
+        'light-shadow': '#0F172A',
+        'light-scrim': '#0F172A',
+        'dark-primary': '#C7D2FE',
+        'dark-on-primary': '#1E1B4B',
+        'dark-primary-container': '#4F46E5',
+        'dark-on-primary-container': '#EEF2FF',
+        'dark-secondary': '#5EEAD4',
+        'dark-on-secondary': '#042F2E',
+        'dark-secondary-container': '#0F766E',
+        'dark-on-secondary-container': '#CCFBF1',
+        'dark-tertiary': '#FFB695',
+        'dark-on-tertiary': '#571F00',
+        'dark-tertiary-container': '#A44100',
+        'dark-on-tertiary-container': '#FFD2BE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F8FAFC',
+        'dark-surface': '#0F172A',
+        'dark-surface-dim': '#0F172A',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#020617',
+        'dark-surface-container-low': '#1E293B',
+        'dark-surface-container': '#334155',
+        'dark-surface-container-high': '#475569',
+        'dark-surface-container-highest': '#64748B',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F8FAFC',
+        'dark-inverse-on-surface': '#0F172A',
+        'dark-inverse-primary': '#4F46E5',
+        'dark-shadow': '#020617',
+        'dark-scrim': '#020617',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Slim Left Icon Rail -->
+    <aside aria-label="Module rail" class="w-16 shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col items-center py-4 justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col items-center gap-5">
+        <a href="#" aria-label="Smarty ERP Home" class="w-9 h-9 rounded-md bg-gradient-to-br from-brand-indigo to-brand-teal flex items-center justify-center shadow-sm">
+          <span class="font-headline text-title-md text-light-on-primary" data-design-text-token="title-md">S</span>
+        </a>
+        <nav aria-label="Quick switch" class="flex flex-col items-center gap-2">
+          <a href="#" aria-label="All companies" class="w-10 h-10 rounded flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">domain</span>
+          </a>
+          <a href="#" aria-label="Accounting" class="w-10 h-10 rounded flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">account_balance</span>
+          </a>
+          <a href="#" aria-label="Expenses &amp; Bills" class="w-10 h-10 rounded flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">receipt</span>
+          </a>
+          <a href="#" aria-label="Sales" class="w-10 h-10 rounded flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">point_of_sale</span>
+          </a>
+          <a href="#" aria-label="Reports" class="w-10 h-10 rounded flex items-center justify-center bg-light-primary-container text-light-on-primary-container">
+            <span class="material-symbols-outlined text-[20px]">bar_chart</span>
+          </a>
+          <a href="#" aria-label="AI Agent" class="w-10 h-10 rounded flex items-center justify-center text-success hover:bg-light-secondary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+          </a>
+        </nav>
+      </div>
+      <div class="flex flex-col items-center gap-2">
+        <button type="button" aria-label="Help center" class="w-10 h-10 rounded flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]">help</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Collapsible App Sidebar -->
+    <aside aria-label="Primary navigation" class="w-60 shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-5">
+        <div class="flex items-center justify-between px-2">
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Smarty ERP</span>
+            <span class="font-label text-label-md text-light-outline" data-design-text-token="label-md">Indus Fabrics</span>
+          </div>
+          <button type="button" aria-label="Collapse sidebar" class="w-8 h-8 rounded flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">dock_to_left</span>
+          </button>
+        </div>
+
+        <nav class="flex flex-col gap-1">
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[19px]">home</span>
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[19px]">account_balance</span>
+            <span data-design-text-token="label-lg">Accounting</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[19px]">receipt</span>
+            <span data-design-text-token="label-lg">Expenses &amp; Bills</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[19px]">point_of_sale</span>
+            <span data-design-text-token="label-lg">Sales</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[19px]">groups</span>
+            <span data-design-text-token="label-lg">Customer Hub</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[19px]">inventory_2</span>
+            <span data-design-text-token="label-lg">Inventory</span>
+          </a>
+
+          <div class="flex flex-col gap-1">
+            <a href="#" class="flex items-center justify-between px-3 py-2 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+              <span class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[19px]" style="font-variation-settings: &#39;FILL&#39; 1;">bar_chart</span>
+                <span data-design-text-token="label-lg">Reports</span>
+              </span>
+              <span class="material-symbols-outlined text-[18px]">expand_less</span>
+            </a>
+            <div class="ml-4 pl-3 border-l border-light-outline-variant flex flex-col gap-0.5 py-1">
+              <a href="#" class="px-2.5 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-md">Standard reports</a>
+              <a href="#" class="px-2.5 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-md">Custom reports</a>
+              <a href="#" class="px-2.5 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-md">Management reports</a>
+              <a href="#" class="px-2.5 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-md">KPIs</a>
+              <a href="#" class="px-2.5 py-1.5 rounded bg-light-surface-container-low text-light-primary font-label text-label-md" aria-current="page">Dashboards</a>
+              <a href="#" class="px-2.5 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-md">Cash flow</a>
+              <a href="#" class="px-2.5 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-md">Budgets vs actual</a>
+            </div>
+          </div>
+
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[19px]">badge</span>
+            <span data-design-text-token="label-lg">Team</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[19px]">folder_open</span>
+            <span data-design-text-token="label-lg">Projects</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-secondary-container/60 hover:text-light-on-secondary-container font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[19px] text-success">auto_awesome</span>
+              <span data-design-text-token="label-lg">AI Agent</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">New</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="rounded-md bg-light-surface-container-low p-3 flex flex-col gap-1 border border-light-outline-variant/60">
+        <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">NTN 4128901-4</span>
+        <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">FBR e-Invoicing active</span>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Sticky Top Bar -->
+      <header class="h-16 sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-6 flex items-center justify-between gap-4">
+        <button type="button" class="inline-flex items-center gap-3 px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <div class="w-7 h-7 rounded bg-light-primary-container text-light-on-primary-container flex items-center justify-center font-label text-label-sm">IF</div>
+          <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Indus Fabrics Pvt Ltd</span>
+          <span data-component-id="badge-role" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">
+            <span data-design-text-token="label-sm">CEO</span>
+          </span>
+          <span class="material-symbols-outlined text-[18px] text-light-outline">expand_more</span>
+        </button>
+
+        <div class="flex items-center gap-3">
+          <div class="relative w-72">
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+            <input type="search" aria-label="Global search" placeholder="Search widgets, dashboards, ⌘K" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low pl-9 pr-3 py-1.5 font-body text-body-sm text-light-on-surface placeholder:text-light-outline focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </div>
+          <button type="button" aria-label="Notifications" class="relative w-9 h-9 rounded flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span aria-label="Unread notifications" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-light-error"></span>
+          </button>
+          <button type="button" aria-label="Settings" class="w-9 h-9 rounded flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">settings</span>
+          </button>
+          <button type="button" aria-label="User profile" class="w-9 h-9 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md flex items-center justify-center border border-light-outline-variant">
+            <span data-design-text-token="label-md">TM</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="flex-1 p-6 flex flex-col gap-6 max-w-[1440px] w-full mx-auto">
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Dashboards</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Executive Financial Overview — Q2 FY2026–27 (PKR).</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <select aria-label="Select dashboard" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-label text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              <option>Executive Financial Overview</option>
+              <option>Working Capital &amp; Treasury</option>
+              <option>Sales &amp; Margin Mix</option>
+            </select>
+            <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low font-label text-label-md text-light-on-surface whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]">share</span>
+              <span>Share</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary/90 font-label text-label-md whitespace-nowrap shadow-sm">
+              <span class="material-symbols-outlined text-[18px]">add</span>
+              <span>Add widget</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Widget Grid -->
+        <section aria-label="Dashboard widgets" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Widget 1: Revenue vs Expenses (6 cols) -->
+          <article class="lg:col-span-6 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-headline text-title-md text-light-on-surface">Revenue vs Operating Expenses</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Last 6 months (Jul – Dec 2026, PKR Millions)</p>
+              </div>
+              <div class="flex items-center gap-3 font-label text-label-sm text-light-on-surface-variant">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-light-primary"></span>Revenue</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-brand-teal"></span>Expenses</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-6 gap-3 items-end h-48 pt-4 border-b border-light-outline-variant/70 pb-3">
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="flex items-end gap-1.5 h-36">
+                  <div class="w-5 bg-light-primary rounded-t h-[65%]" title="Jul Revenue: 11.4M"></div>
+                  <div class="w-5 bg-brand-teal rounded-t h-[46%]" title="Jul Expenses: 8.1M"></div>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface-variant">Jul</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="flex items-end gap-1.5 h-36">
+                  <div class="w-5 bg-light-primary rounded-t h-[72%]" title="Aug Revenue: 12.6M"></div>
+                  <div class="w-5 bg-brand-teal rounded-t h-[50%]" title="Aug Expenses: 8.8M"></div>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface-variant">Aug</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="flex items-end gap-1.5 h-36">
+                  <div class="w-5 bg-light-primary rounded-t h-[68%]" title="Sep Revenue: 11.9M"></div>
+                  <div class="w-5 bg-brand-teal rounded-t h-[48%]" title="Sep Expenses: 8.4M"></div>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface-variant">Sep</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="flex items-end gap-1.5 h-36">
+                  <div class="w-5 bg-light-primary rounded-t h-[78%]" title="Oct Revenue: 13.2M"></div>
+                  <div class="w-5 bg-brand-teal rounded-t h-[54%]" title="Oct Expenses: 9.2M"></div>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface-variant">Oct</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="flex items-end gap-1.5 h-36">
+                  <div class="w-5 bg-light-primary rounded-t h-[88%]" title="Nov Revenue: 14.8M"></div>
+                  <div class="w-5 bg-brand-teal rounded-t h-[58%]" title="Nov Expenses: 9.8M"></div>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface-variant">Nov</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="flex items-end gap-1.5 h-36">
+                  <div class="w-5 bg-light-primary/70 rounded-t h-[94%]" title="Dec Projected: 15.6M"></div>
+                  <div class="w-5 bg-brand-teal/70 rounded-t h-[60%]" title="Dec Projected: 10.1M"></div>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface-variant">Dec*</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-body-sm">
+              <span class="text-light-on-surface-variant">6-month cumulative net margin: <strong class="text-light-on-surface">31.4%</strong></span>
+              <span class="font-mono text-label-md text-success whitespace-nowrap">+PKR 24.6M Net</span>
+            </div>
+          </article>
+
+          <!-- Widget 2: Expense Breakdown Donut & Legend (6 cols) -->
+          <article class="lg:col-span-6 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-headline text-title-md text-light-on-surface">Expense Breakdown</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Nov 2026 total operating &amp; COGS spend: PKR 9.80M</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Nov 2026</span>
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-6 py-2">
+              <div class="relative w-40 h-40 shrink-0 mx-auto sm:mx-0">
+                <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#E2E8F0" stroke-width="14"></circle>
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#4F46E5" stroke-width="14" stroke-dasharray="130 289" stroke-dashoffset="0"></circle>
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#0D9488" stroke-width="14" stroke-dasharray="72 289" stroke-dashoffset="-130"></circle>
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#D97706" stroke-width="14" stroke-dasharray="48 289" stroke-dashoffset="-202"></circle>
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#64748B" stroke-width="14" stroke-dasharray="39 289" stroke-dashoffset="-250"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">Total</span>
+                  <span class="font-headline text-title-md text-light-on-surface">9.80M</span>
+                </div>
+              </div>
+              <div class="flex-1 flex flex-col gap-3 w-full">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-2 font-body text-body-sm text-light-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-light-primary"></span>Raw Yarn &amp; Fabric</span>
+                  <span class="font-mono text-label-md text-light-on-surface whitespace-nowrap">PKR 4,410,000 (45%)</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-2 font-body text-body-sm text-light-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-brand-teal"></span>Payroll &amp; Benefits</span>
+                  <span class="font-mono text-label-md text-light-on-surface whitespace-nowrap">PKR 2,450,000 (25%)</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-2 font-body text-body-sm text-light-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-warning"></span>Factory Utilities &amp; Gas</span>
+                  <span class="font-mono text-label-md text-light-on-surface whitespace-nowrap">PKR 1,620,000 (17%)</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-2 font-body text-body-sm text-light-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Freight &amp; Admin</span>
+                  <span class="font-mono text-label-md text-light-on-surface whitespace-nowrap">PKR 1,320,000 (13%)</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Widget 3: Receivables Aging (4 cols) -->
+          <article class="lg:col-span-4 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-title-md text-light-on-surface">Receivables Aging</h2>
+              <span class="font-mono text-label-md text-light-on-surface whitespace-nowrap">PKR 8.76M</span>
+            </div>
+            <div class="flex flex-col gap-3">
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between font-body text-body-sm"><span class="text-light-on-surface-variant">Current (0–30 days)</span><span class="font-mono text-light-on-surface">PKR 5,420,000</span></div>
+                <div class="h-2 rounded-full bg-light-surface-container-low overflow-hidden"><div class="h-full bg-brand-teal w-[62%]"></div></div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between font-body text-body-sm"><span class="text-light-on-surface-variant">31–60 days</span><span class="font-mono text-light-on-surface">PKR 2,140,000</span></div>
+                <div class="h-2 rounded-full bg-light-surface-container-low overflow-hidden"><div class="h-full bg-light-primary w-[24%]"></div></div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between font-body text-body-sm"><span class="text-light-on-surface-variant">61–90 days</span><span class="font-mono text-warning">PKR 820,000</span></div>
+                <div class="h-2 rounded-full bg-light-surface-container-low overflow-hidden"><div class="h-full bg-warning w-[9%]"></div></div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between font-body text-body-sm"><span class="text-light-on-surface-variant">90+ days overdue</span><span class="font-mono text-light-error">PKR 380,000</span></div>
+                <div class="h-2 rounded-full bg-light-surface-container-low overflow-hidden"><div class="h-full bg-light-error w-[5%]"></div></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Widget 4: Bank & Cash Balances (4 cols) -->
+          <article class="lg:col-span-4 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-title-md text-light-on-surface">Cash &amp; Bank Balances</h2>
+              <span class="font-mono text-label-md text-success whitespace-nowrap">PKR 9.02M</span>
+            </div>
+            <div class="flex flex-col divide-y divide-light-outline-variant/60">
+              <div class="py-2.5 flex items-center justify-between">
+                <div><p class="font-label text-label-md text-light-on-surface">Meezan Bank Current</p><p class="font-body text-body-sm text-light-on-surface-variant">Synced 12m ago</p></div>
+                <span class="font-mono text-label-md text-light-on-surface whitespace-nowrap">PKR 5,640,000</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between">
+                <div><p class="font-label text-label-md text-light-on-surface">HBL Business Account</p><p class="font-body text-body-sm text-light-on-surface-variant">Synced 18m ago</p></div>
+                <span class="font-mono text-label-md text-light-on-surface whitespace-nowrap">PKR 2,980,000</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between">
+                <div><p class="font-label text-label-md text-light-on-surface">Petty Cash — Faisalabad</p><p class="font-body text-body-sm text-light-on-surface-variant">Updated today</p></div>
+                <span class="font-mono text-label-md text-light-on-surface whitespace-nowrap">PKR 400,000</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Widget 5: Top Customers by Revenue (4 cols) -->
+          <article class="lg:col-span-4 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-title-md text-light-on-surface">Top Customers (QTD)</h2>
+              <a href="#" class="font-label text-label-sm text-light-primary hover:underline whitespace-nowrap">View all</a>
+            </div>
+            <div class="flex flex-col divide-y divide-light-outline-variant/60">
+              <div class="py-2.5 flex items-center justify-between gap-2">
+                <div><p class="font-label text-label-md text-light-on-surface">Nishat Linen Retail</p><p class="font-body text-body-sm text-light-on-surface-variant">14 invoices • On time</p></div>
+                <span class="font-mono text-label-md text-light-on-surface whitespace-nowrap">PKR 6.45M</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between gap-2">
+                <div><p class="font-label text-label-md text-light-on-surface">Gul Ahmed Textile</p><p class="font-body text-body-sm text-light-on-surface-variant">9 invoices • 1 overdue</p></div>
+                <span class="font-mono text-label-md text-light-on-surface whitespace-nowrap">PKR 4.82M</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between gap-2">
+                <div><p class="font-label text-label-md text-light-on-surface">Sapphire Finishing</p><p class="font-body text-body-sm text-light-on-surface-variant">7 invoices • On time</p></div>
+                <span class="font-mono text-label-md text-light-on-surface whitespace-nowrap">PKR 3.91M</span>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
