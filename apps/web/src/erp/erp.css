@@ -93,3 +93,20 @@
 .legacy-root .desktop-pulse{animation:none}
 }
 }
+
+/* Smarty ERP sign-in (Google Stitch design): solid indigo brand panel, white card. */
+.legacy-root .smarty-brand{background:linear-gradient(160deg,#4f46e5 0%,#4338ca 55%,#312e81 100%);color:#e0e7ff}
+.legacy-root .smarty-logo-row{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;color:#fff}
+.legacy-root .smarty-brand .smarty-logo-row img{width:40px;height:40px;border-radius:12px;box-shadow:0 8px 24px #0f172a40}
+.legacy-root .smarty-brand h2{font-size:40px;line-height:1.12;letter-spacing:-1px;font-weight:700;margin:0 0 18px}
+.legacy-root .smarty-brand p{color:#e0e7ff;font-size:15px}
+.legacy-root .smarty-points{list-style:none;padding:18px 20px;margin:26px 0 0;max-width:440px;border-radius:14px;background:#1e1b4b80;border:1px solid #ffffff1f;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.legacy-root .smarty-points li{display:flex;gap:10px;align-items:center}
+.legacy-root .smarty-points li::before{content:"";width:8px;height:8px;border-radius:99px;background:#5eead4;flex:none}
+.legacy-root .smarty-foot{color:#c7d2fe;font-size:12px}
+.legacy-root .login-panel{background:#f8fafc}
+.legacy-root .login-card{border-radius:16px;border-color:#e2e8f0;box-shadow:0 1px 3px #0f172a0f,0 12px 40px #0f172a12}
+.legacy-root .login-card h1{font-size:24px;letter-spacing:-.4px;color:#0f172a}
+.legacy-root .smarty-card-mark{width:40px;height:40px;border-radius:12px;margin-bottom:14px;display:block}
+.legacy-root .google-btn{border-radius:10px;height:46px;font-weight:600}
+@media (max-width:860px){.legacy-root .smarty-brand h2{font-size:24px}.legacy-root .smarty-points,.legacy-root .smarty-foot{display:none}}

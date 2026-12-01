@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useMemo, useState, type ReactNode } from "react";
-import { ArrowRight, ChevronRight, Plus } from "lucide-react";
+import { ArrowRight, Banknote, BookOpen, ChevronRight, FileText, HandCoins, Landmark, Plus, ScrollText, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,26 +41,35 @@ function Home({ S }: { S: ErpData }) {
 
   const actions = (
     [
-      ["Create invoice", "Invoice"],
-      ["Record expense", "Expense"],
-      ["Add bank deposit", "Bank deposit"],
-      ["Create cheque", "Cheque"],
-      ["Receive payment", "Receipt"],
-      ["Pay bills", "Payment"],
-      ["Journal entry", "Journal"],
+      ["Create invoice", "Bill a customer in PKR", "Invoice", FileText, "bg-accent text-primary"],
+      ["Record expense", "Log a purchase or bill", "Expense", Banknote, "bg-success-soft text-success"],
+      ["Receive payment", "Money in from a customer", "Receipt", HandCoins, "bg-success-soft text-success"],
+      ["Pay bills", "Pay what you owe suppliers", "Payment", Wallet, "bg-warning-soft text-warning"],
+      ["Add bank deposit", "Record money into the bank", "Bank deposit", Landmark, "bg-accent text-primary"],
+      ["Create cheque", "Write a cheque to a supplier", "Cheque", ScrollText, "bg-secondary text-foreground"],
+      ["Journal entry", "Post a ledger adjustment", "Journal", BookOpen, "bg-secondary text-foreground"],
     ] as const
   )
-    .filter(([, type]) => !isCreateOff(v, { type }))
-    .map(([label, type]) => ({ label, onClick: () => create(type) }));
+    .filter(([, , type]) => !isCreateOff(v, { type }))
+    .map(([label, sub, type, Icon, tone]) => ({ label, sub, Icon, tone, onClick: () => create(type) }));
 
   return (
     <ScreenFrame>
-      <div className="flex flex-col gap-1">
-        <p className="text-sm text-muted-foreground">{S.config.name || "Smarty ERP"}</p>
-        <h1 className="text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]">
-          {greeting()}
-          {first ? `, ${first}` : ""}
-        </h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl leading-tight font-semibold tracking-tight sm:text-[28px]">
+            {greeting()}
+            {first ? `, ${first}` : ""}
+          </h1>
+          <p className="text-muted-foreground">
+            Here is what is happening at {S.config.name || "your company"} today, {new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Karachi" })}.
+          </p>
+        </div>
+        {!isCreateOff(v, { type: "Invoice" }) && (
+          <Button size="lg" onClick={() => create("Invoice")}>
+            <Plus aria-hidden /> New invoice
+          </Button>
+        )}
       </div>
 
       {S.config.demoActive && (
@@ -74,9 +83,9 @@ function Home({ S }: { S: ErpData }) {
           <Link
             key={a.id}
             href={`/app/${a.items[0].path}`}
-            className="flex items-center gap-2 rounded-full border bg-card py-1.5 pr-3.5 pl-1.5 text-sm font-medium shadow-xs outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex items-center gap-2 rounded-full border bg-card py-1.5 pr-3.5 pl-1.5 text-sm font-medium shadow-xs outline-none transition-colors hover:border-primary/30 hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className={cn("flex size-6 items-center justify-center rounded-full", a.tone)} aria-hidden>
+            <span className="flex size-6 items-center justify-center rounded-full bg-accent text-primary" aria-hidden>
               <a.icon className="size-3.5" />
             </span>
             {a.label}
@@ -86,15 +95,33 @@ function Home({ S }: { S: ErpData }) {
 
       <section aria-labelledby="create-actions" className="flex flex-col gap-2">
         <h2 id="create-actions" className="text-sm font-semibold text-muted-foreground">
-          Create actions
+          Quick actions
         </h2>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {actions.slice(0, 4).map((a) => (
+            <button
+              key={a.label}
+              type="button"
+              onClick={a.onClick}
+              className="group flex items-center gap-3 rounded-xl border bg-card p-4 text-left shadow-card outline-none transition-all duration-150 hover:-translate-y-px hover:border-primary/30 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", a.tone)} aria-hidden>
+                <a.Icon className="size-5" />
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate font-semibold">{a.label}</span>
+                <span className="truncate text-xs text-muted-foreground">{a.sub}</span>
+              </span>
+            </button>
+          ))}
+        </div>
         <div className="flex flex-wrap gap-2">
-          {actions.map((a) => (
-            <Button key={a.label} variant="outline" size="lg" className="rounded-full" onClick={a.onClick}>
+          {actions.slice(4).map((a) => (
+            <Button key={a.label} variant="outline" onClick={a.onClick}>
               <Plus aria-hidden /> {a.label}
             </Button>
           ))}
-          <Button variant="ghost" size="lg" className="rounded-full" onClick={() => dialog("Create", <CreateMenuContent onDone={close} />, { size: "lg" })}>
+          <Button variant="ghost" onClick={() => dialog("Create", <CreateMenuContent onDone={close} />, { size: "lg" })}>
             Show all <ChevronRight aria-hidden />
           </Button>
         </div>

@@ -63,18 +63,32 @@ export function LoginForm({ errorCode = null, next }: { errorCode?: string | nul
 
   return (
     <div className="login-wrap">
-      <motion.div className="login-brand" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
-        <motion.img
-          src="/brand/smarty-mark-512.png"
-          alt="Smarty ERP"
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 120, damping: 16, delay: 0.1 }}
-        />
-        <div className="login-copy">
-          <h2>Smarty ERP</h2>
-          <p>Accounting, sales, purchasing, banking and reporting for every company in your group — in one place.</p>
+      <motion.div className="login-brand smarty-brand" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
+        <div className="smarty-logo-row">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <motion.img
+            src="/brand/smarty-mark-256.png"
+            alt=""
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 120, damping: 16, delay: 0.1 }}
+          />
+          <span>Smarty ERP</span>
         </div>
+        <div className="login-copy">
+          <h2>
+            Multi-company accounting
+            <br />
+            built for Pakistan.
+          </h2>
+          <p>PKR ledgers, invoicing, bank reconciliation and consolidated CEO reporting across every company in your group — in one workspace.</p>
+          <ul className="smarty-points">
+            <li>Combined dashboard for all your companies</li>
+            <li>CEO, Chartered Accountant, Admin and Member roles</li>
+            <li>Works with Claude through the Smarty ERP connector</li>
+          </ul>
+        </div>
+        <small className="smarty-foot">© Smarty ERP</small>
       </motion.div>
       <div className="login-panel">
         <motion.div className="login-card" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 200, damping: 22 }}>
@@ -89,8 +103,10 @@ export function LoginForm({ errorCode = null, next }: { errorCode?: string | nul
             />
           ) : (
             <>
-              <h1>Sign in</h1>
-              <p className="sub">Use the Google account your admin added.</p>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/smarty-mark-256.png" alt="" className="smarty-card-mark" />
+              <h1>Sign in to Smarty ERP</h1>
+              <p className="sub">Use the Google account your admin added to access your companies, invoices and live reports.</p>
               <div className="login-form">
                 <AnimatePresence>
                   {error && (
