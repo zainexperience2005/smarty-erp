@@ -7,6 +7,20 @@ import { readResource, runAction, toHttpError, type Resource } from "../erp/engi
 import { loadErpData } from "../assistant/data";
 import { makeTools } from "../assistant/tools";
 import { ERP_LOOKUPS, ERP_OPERATIONS } from "../agent/erp-operations";
+import { effectivePerms, isBlocked, logCall } from "./policy";
+import {
+  ACTION_AREA,
+  allows,
+  areaLabel,
+  DATASET_AREA,
+  describePerms,
+  docArea,
+  DOCUMENT_ACTIONS,
+  READ_TOOL_AREA,
+  type ConnectorArea,
+  type ConnectorOp,
+  type ConnectorPerms,
+} from "@/erp/lib/connector-areas";
 
 /**
  * Tools of the Smarty ERP MCP connector. Reads are marked read-only; every change goes through the
@@ -18,7 +32,17 @@ import { ERP_LOOKUPS, ERP_OPERATIONS } from "../agent/erp-operations";
 type User = { id: string; name: string; email: string };
 type Annotations = { title?: string; readOnlyHint: boolean; destructiveHint: boolean; idempotentHint?: boolean; openWorldHint: boolean };
 export type McpTool = { name: string; title: string; description: string; inputSchema: Record<string, unknown>; annotations: Annotations };
-type Handler = (user: User, args: Record<string, unknown>) => Promise<string>;
+/** What a call touched, for the connector audit log. */
+type Meta = { companyId?: string; companyName?: string; area?: ConnectorArea; op?: ConnectorOp; action?: string };
+/** Per-call context: the user, what the call touched, and the CEO's connector permissions. */
+type Ctx = { user: User; meta: Meta; perms: (c: CompanyAccess) => Promise<ConnectorPerms>; check: (c: CompanyAccess, area: ConnectorArea, op: ConnectorOp) => Promise<void> };
+type Handler = (ctx: Ctx, args: Record<string, unknown>) => Promise<string>;
+
+/** A call the CEO's connector settings do not allow. */
+export class BlockedError extends Error {}
+const blockedMessage = (company: string, area: ConnectorArea, op: ConnectorOp) =>
+  `Blocked by connector settings: you are not allowed to ${op} ${areaLabel(area)} records in ${company} through the connector. Ask the CEO to change your access in Settings › Connector.`;
+const DOC_AREAS: ConnectorArea[] = ["sales", "purchases", "banking", "accounting"];
 
 const READ: Annotations = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 const CREATE: Annotations = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
@@ -116,7 +140,12 @@ function build(): { tools: McpTool[]; handlers: Map<string, Handler> } {
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       annotations: { ...READ, title: "List companies" },
     },
-    async (user) => JSON.stringify((await companiesFor(user.id)).map((c) => ({ id: c.id, name: c.name, role: c.role }))),
+    async (ctx) =>
+      JSON.stringify(
+        await Promise.all(
+          (await companiesFor(ctx.user.id)).map(async (c) => ({ id: c.id, name: c.name, role: c.role, connector_access: describePerms(await ctx.perms(c)) })),
+        ),
+      ),
   );
 
   // The assistant's read tools (reports, transactions, balances, contacts), per company.
@@ -131,10 +160,35 @@ function build(): { tools: McpTool[]; handlers: Map<string, Handler> } {
         inputSchema: { type: "object", properties: { ...companyProp, ...(params.properties ?? {}) }, required: params.required ?? [] },
         annotations: { ...READ, title: t.name.replace(/_/g, " ") },
       },
-      async (user, args) => {
+      async (ctx, args) => {
+        const user = ctx.user;
         const c = await resolveCompany(user, args.company);
+        Object.assign(ctx.meta, { companyId: c.id, companyName: c.name, op: "read" });
+        const fixed = READ_TOOL_AREA[t.name];
+        let readable: ConnectorArea[] = [];
+        if (fixed) {
+          ctx.meta.area = fixed;
+          await ctx.check(c, fixed, "read");
+        } else {
+          const perms = await ctx.perms(c);
+          readable = DOC_AREAS.filter((a) => allows(perms, a, "read"));
+          if (!readable.length) throw new BlockedError(`Blocked by connector settings: you are not allowed to read transactions in ${c.name} through the connector. Ask the CEO to change your access in Settings › Connector.`);
+        }
         return inCompany(user, c, async () => {
-          const S = await loadErpData(user);
+          const full = await loadErpData(user);
+          let S = full;
+          if (!fixed) {
+            // Transactions: only those in areas this user may read.
+            if (t.name === "get_transaction") {
+              const n = String(args.number ?? "").trim().toLowerCase();
+              const d = full.documents.find((x) => x.number.toLowerCase() === n || x.id === String(args.number ?? "").trim());
+              if (d && !readable.includes(docArea(d.type))) {
+                ctx.meta.area = docArea(d.type);
+                throw new BlockedError(blockedMessage(c.name, docArea(d.type), "read"));
+              }
+            }
+            S = { ...full, documents: full.documents.filter((d) => readable.includes(docArea(d.type))) };
+          }
           const tool = makeTools(S, () => undefined).find((x) => x.name === t.name)!;
           const { company: _company, ...rest } = args;
           void _company;
@@ -166,22 +220,35 @@ function build(): { tools: McpTool[]; handlers: Map<string, Handler> } {
       },
       annotations: { ...READ, title: "Read records" },
     },
-    async (user, args) => {
+    async (ctx, args) => {
+      const user = ctx.user;
       const dataset = z.enum(DATASETS).parse(args.dataset) as Resource;
       const limit = Math.min(200, Math.max(1, Number(args.limit ?? 50)));
       const offset = Math.max(0, Number(args.offset ?? 0));
       const c = await resolveCompany(user, args.company);
+      Object.assign(ctx.meta, { companyId: c.id, companyName: c.name, op: "read", action: dataset });
+      const perDoc = dataset === "documents" || dataset === "deletedDocuments";
+      let readable: ConnectorArea[] = [];
+      if (perDoc) {
+        const perms = await ctx.perms(c);
+        readable = DOC_AREAS.filter((a) => allows(perms, a, "read"));
+        if (!readable.length) throw new BlockedError(`Blocked by connector settings: you are not allowed to read transactions in ${c.name} through the connector. Ask the CEO to change your access in Settings › Connector.`);
+      } else {
+        ctx.meta.area = DATASET_AREA[dataset] ?? "company";
+        await ctx.check(c, ctx.meta.area, "read");
+      }
       return inCompany(user, c, async () => {
         const data = await readResource(dataset, user);
         if (!Array.isArray(data)) return JSON.stringify({ company: c.name, ...(data as object) });
+        const visible = perDoc ? data.filter((r) => readable.includes(docArea((r as { type?: string }).type))) : data;
         const q = String(args.search ?? "").toLowerCase();
-        const rows = q ? data.filter((r) => JSON.stringify(r).toLowerCase().includes(q)) : data;
+        const rows = q ? visible.filter((r) => JSON.stringify(r).toLowerCase().includes(q)) : visible;
         return JSON.stringify({ company: c.name, total: rows.length, offset, rows: rows.slice(offset, offset + limit) });
       });
     },
   );
 
-  const writeTool = (name: string, title: string, actions: readonly string[], annotations: Annotations, lead: string) =>
+  const writeTool = (name: string, title: string, op: ConnectorOp, actions: readonly string[], annotations: Annotations, lead: string) =>
     add(
       {
         name,
@@ -199,13 +266,26 @@ function build(): { tools: McpTool[]; handlers: Map<string, Handler> } {
         },
         annotations: { ...annotations, title },
       },
-      async (user, args) => {
+      async (ctx, args) => {
+        const user = ctx.user;
         const action = String(args.action ?? "");
+        ctx.meta.action = action;
+        ctx.meta.op = op;
         if (!actions.includes(action)) throw new Error(`Unknown action for ${name}: ${action}`);
         const c = await resolveCompany(user, args.company);
+        Object.assign(ctx.meta, { companyId: c.id, companyName: c.name });
         const raw = (args.params && typeof args.params === "object" ? args.params : {}) as Record<string, unknown>;
         const params = checkParams(action, raw);
         return inCompany(user, c, async () => {
+          // Area: from the document (stored type wins over the one sent) or from the action.
+          let area: ConnectorArea = ACTION_AREA[action] ?? "company";
+          if (DOCUMENT_ACTIONS.includes(action)) {
+            const id = params.id ? String(params.id) : "";
+            const stored = id ? (await getPool().query<{ type: string }>("SELECT type FROM documents WHERE id=$1", [id])).rows[0]?.type : undefined;
+            area = docArea(stored ?? params.type);
+          }
+          ctx.meta.area = area;
+          await ctx.check(c, area, op);
           const result = await runAction(user.id, { ...params, action });
           // The engine does not return the new contact's id: look it up so the caller can update or delete it.
           if (action === "party") {
@@ -217,9 +297,9 @@ function build(): { tools: McpTool[]; handlers: Map<string, Handler> } {
       },
     );
 
-  writeTool("create_records", "Create records", CREATE_ACTIONS, CREATE, "Create ERP records: transactions (invoices, bills, expenses, journal entries, payments…), customers, suppliers, accounts, employees, projects and more.");
-  writeTool("update_records", "Update records", UPDATE_ACTIONS, CHANGE, "Change ERP records: edit or post / approve / void transactions, update contacts, products, rules, settings, reconciliations and more.");
-  writeTool("delete_records", "Delete records", DELETE_ACTIONS, CHANGE, "Delete or undo ERP records: transactions, contacts, rules, templates, attachments, reports, reconciliations.");
+  writeTool("create_records", "Create records", "create", CREATE_ACTIONS, CREATE, "Create ERP records: transactions (invoices, bills, expenses, journal entries, payments…), customers, suppliers, accounts, employees, projects and more.");
+  writeTool("update_records", "Update records", "update", UPDATE_ACTIONS, CHANGE, "Change ERP records: edit or post / approve / void transactions, update contacts, products, rules, settings, reconciliations and more.");
+  writeTool("delete_records", "Delete records", "delete", DELETE_ACTIONS, CHANGE, "Delete or undo ERP records: transactions, contacts, rules, templates, attachments, reports, reconciliations.");
   return { tools, handlers };
 }
 
@@ -227,16 +307,57 @@ let cache: ReturnType<typeof build> | null = null;
 const registry = () => (cache ??= build());
 export const listTools = () => registry().tools;
 
-export async function callTool(userId: string, name: string, args: Record<string, unknown>): Promise<{ text: string; isError: boolean }> {
+export type Caller = { userId: string; clientId: string; clientName: string };
+
+/** Runs one tool call under the CEO's connector settings and records it in the connector log. */
+export async function callTool(caller: Caller, name: string, args: Record<string, unknown>): Promise<{ text: string; isError: boolean }> {
+  const started = Date.now();
+  const meta: Meta = {};
+  const ctx0 = await getAuth().$context;
+  const u = (await ctx0.internalAdapter.findUserById(caller.userId)) as { id: string; name: string; email: string } | null;
+  const finish = (outcome: "ok" | "error" | "blocked", text: string) => {
+    void logCall({
+      userId: caller.userId,
+      userEmail: u?.email ?? null,
+      clientId: caller.clientId,
+      clientName: caller.clientName,
+      tool: name,
+      action: meta.action ?? (typeof args?.action === "string" ? args.action : null),
+      area: meta.area,
+      op: meta.op,
+      companyId: meta.companyId,
+      companyName: meta.companyName,
+      outcome,
+      message: outcome === "ok" ? null : text,
+      durationMs: Date.now() - started,
+      args,
+    });
+    return { text, isError: outcome !== "ok" };
+  };
+  if (!u) return finish("blocked", "Your Smarty ERP access was removed.");
+  if (await isBlocked(u.id)) return finish("blocked", "The CEO has turned off the Smarty ERP connector for your account.");
   const handler = registry().handlers.get(name);
-  if (!handler) return { text: `Unknown tool: ${name}`, isError: true };
-  const ctx = await getAuth().$context;
-  const u = (await ctx.internalAdapter.findUserById(userId)) as { id: string; name: string; email: string } | null;
-  if (!u) return { text: "Your Smarty ERP access was removed.", isError: true };
+  if (!handler) return finish("error", `Unknown tool: ${name}`);
+  const user = { id: u.id, name: u.name, email: u.email };
+  const cache = new Map<string, Promise<ConnectorPerms>>();
+  const perms = (c: CompanyAccess) => {
+    if (!cache.has(c.id)) cache.set(c.id, effectivePerms(user.id, c.id));
+    return cache.get(c.id)!;
+  };
+  const ctx: Ctx = {
+    user,
+    meta,
+    perms,
+    check: async (c, area, op) => {
+      if (!allows(await perms(c), area, op)) throw new BlockedError(blockedMessage(c.name, area, op));
+    },
+  };
   try {
-    return { text: await handler({ id: u.id, name: u.name, email: u.email }, args ?? {}), isError: false };
+    const text = await handler(ctx, args ?? {});
+    return finish("ok", text);
   } catch (error) {
+    if (error instanceof BlockedError) return finish("blocked", error.message);
     const e = error instanceof z.ZodError ? { error: error.issues.map((i) => i.message).join("; ") } : error instanceof Error && !("status" in error) && !("code" in error) ? { error: error.message } : toHttpError(error);
-    return { text: e.error, isError: true };
+    return finish("error", e.error);
   }
 }

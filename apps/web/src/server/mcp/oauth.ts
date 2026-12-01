@@ -1,6 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import { getPool, runInCompany } from "../db";
+import { isBlocked } from "./policy";
 
 /**
  * A small OAuth 2.1 authorization server for the MCP connector (/api/mcp), as the MCP
@@ -104,6 +105,7 @@ export function consentToken(userId: string, req: AuthorizeRequest) {
 
 export async function issueCode(userId: string, req: AuthorizeRequest) {
   await ensureTables();
+  if (await isBlocked(userId)) throw new OAuthError("access_denied", "The CEO has turned off the Smarty ERP connector for your account", 403);
   const code = random("smc_");
   await runInCompany({}, () =>
     getPool().query(
@@ -115,6 +117,7 @@ export async function issueCode(userId: string, req: AuthorizeRequest) {
 }
 
 async function issueTokens(clientId: string, userId: string, scope: string) {
+  if (await isBlocked(userId)) throw new OAuthError("access_denied", "The CEO has turned off the Smarty ERP connector for your account", 403);
   const access = random("sma_");
   const refresh = random("smr_");
   await runInCompany({}, async () => {
@@ -165,12 +168,15 @@ export async function exchange(p: URLSearchParams) {
   throw new OAuthError("unsupported_grant_type", "Use authorization_code or refresh_token");
 }
 
-/** The user an access token belongs to (null when missing, expired or revoked). */
-export async function verifyAccessToken(token: string): Promise<string | null> {
+/** The user and client an access token belongs to (null when missing, expired or revoked). */
+export async function verifyAccessToken(token: string): Promise<{ userId: string; clientId: string; clientName: string } | null> {
   if (!token.startsWith("sma_")) return null;
   await ensureTables();
   const { rows } = await runInCompany({}, () =>
-    getPool().query<{ user_id: string }>("SELECT user_id FROM public.smarty_oauth_tokens WHERE token_hash=$1 AND kind='access' AND NOT revoked AND expires_at > now()", [sha(token)]),
+    getPool().query<{ user_id: string; client_id: string; name: string | null }>(
+      "SELECT t.user_id, t.client_id, c.name FROM public.smarty_oauth_tokens t LEFT JOIN public.smarty_oauth_clients c ON c.id=t.client_id WHERE t.token_hash=$1 AND t.kind='access' AND NOT t.revoked AND t.expires_at > now()",
+      [sha(token)],
+    ),
   );
-  return rows[0]?.user_id ?? null;
+  return rows[0] ? { userId: rows[0].user_id, clientId: rows[0].client_id, clientName: rows[0].name ?? "MCP client" } : null;
 }

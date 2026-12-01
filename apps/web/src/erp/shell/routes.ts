@@ -96,6 +96,8 @@ export const ROUTES: AppRoute[] = [
   screen("settings/users", "Manage users", [], { keywords: "invite roles owner member" }),
   screen("settings/tools", "Tools", ["deletedDocuments"], { keywords: "export backup demo data deleted entries reset" }),
   screen("settings/audit-log", "Audit log", ["audit", "documents"], { keywords: "audit trail history change activity" }),
+  screen("settings/connector", "Connector settings", [], { keywords: "mcp claude connector permissions tokens revoke ceo" }),
+  screen("settings/connector-log", "Connector audit log", [], { keywords: "mcp claude connector calls tools audit ceo" }),
 ];
 
 /** "/app/bills" → its route and :params (undefined when unknown). Exact paths win over patterns. */

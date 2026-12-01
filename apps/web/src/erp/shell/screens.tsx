@@ -10,6 +10,7 @@ import { ReconcileDetailScreen, ReconcileScreen } from "../screens/reconcile";
 import { ReclassifyScreen } from "../screens/reclassify";
 import { HomeScreen } from "../screens/home";
 import { CompaniesScreen } from "../screens/companies";
+import { ConnectorScreen } from "../screens/connector";
 import { ContactDetailScreen, ContactsScreen } from "../screens/contacts";
 import { CustomerHubOverview, LeadsScreen, OpportunitiesScreen } from "../screens/customer-hub";
 import { AppointmentsScreen } from "../screens/appointments";
@@ -81,6 +82,8 @@ export const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   "settings/currencies": () => <SettingsScreen tab="currencies" />,
   "settings/apps": () => <SettingsScreen tab="apps" />,
   "settings/users": () => <SettingsScreen tab="users" />,
+  "settings/connector": () => <ConnectorScreen tab="access" />,
+  "settings/connector-log": () => <ConnectorScreen tab="log" />,
   "settings/tools": () => <SettingsScreen tab="tools" />,
   "settings/audit-log": () => <SettingsScreen tab="audit-log" />,
   sales: LIST_SCREENS.sales,

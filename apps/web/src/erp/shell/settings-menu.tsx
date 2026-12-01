@@ -5,8 +5,9 @@ import { useState } from "react";
 import { Settings } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useVisibility } from "./visibility";
+import { useCompanies } from "./company-switcher";
 
-type Entry = { label: string; href: string; owner?: boolean };
+type Entry = { label: string; href: string; owner?: boolean; /** CEO only. */ ceo?: boolean };
 
 /** QBO Settings gear menu (CLAUDE.md §3.5), limited to what Crossy has. */
 const COLUMNS: { title: string; items: Entry[] }[] = [
@@ -15,6 +16,7 @@ const COLUMNS: { title: string; items: Entry[] }[] = [
     items: [
       { label: "Account and settings", href: "/app/settings/company" },
       { label: "Manage users", href: "/app/settings/users", owner: true },
+      { label: "Connector settings", href: "/app/settings/connector", ceo: true },
       { label: "Agent incidents", href: "/app/agent/incidents", owner: true },
       { label: "Agent settings", href: "/app/agent/settings", owner: true },
       { label: "Apps", href: "/app/settings/apps" },
@@ -43,6 +45,7 @@ const COLUMNS: { title: string; items: Entry[] }[] = [
       { label: "Export data", href: "/app/settings/tools" },
       { label: "Budgeting", href: "/app/budgets" },
       { label: "Audit log", href: "/app/settings/audit-log" },
+      { label: "Connector audit log", href: "/app/settings/connector-log", ceo: true },
       { label: "Deleted entries", href: "/app/settings/tools" },
     ],
   },
@@ -55,6 +58,7 @@ const COLUMNS: { title: string; items: Entry[] }[] = [
 export function SettingsMenu({ className, isOwner }: { className?: string; isOwner: boolean }) {
   const [open, setOpen] = useState(false);
   const { off } = useVisibility();
+  const isCeo = useCompanies().data?.globalRole === "ceo";
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger className={className} aria-label="Settings">
@@ -67,7 +71,7 @@ export function SettingsMenu({ className, isOwner }: { className?: string; isOwn
               <h2 className="mb-1.5 px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{col.title}</h2>
               <ul className="flex flex-col">
                 {col.items
-                  .filter((i) => (!i.owner || isOwner) && !off(i.href.slice(5).split(/[?#]/)[0]))
+                  .filter((i) => (!i.owner || isOwner) && (!i.ceo || isCeo) && !off(i.href.slice(5).split(/[?#]/)[0]))
                   .map((i) => (
                     <li key={i.label}>
                       <Link
