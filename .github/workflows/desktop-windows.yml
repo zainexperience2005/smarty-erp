@@ -7,6 +7,9 @@ on:
     branches: [main]
     paths: ["apps/desktop/**", ".github/workflows/desktop-windows.yml"]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -34,3 +37,15 @@ jobs:
         with:
           name: Smarty-ERP-Windows-Setup
           path: apps/desktop/out/Smarty-ERP-Windows-Setup.exe
+      # Publish the installer where the web app's Downloads button serves it (the push deploys the site).
+      - name: Publish to the web app
+        shell: pwsh
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          Copy-Item apps/desktop/out/Smarty-ERP-Windows-Setup.exe apps/web/public/downloads/Smarty-ERP-Windows-Setup.exe -Force
+          git add apps/web/public/downloads/Smarty-ERP-Windows-Setup.exe
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) { git commit -m "Windows installer from desktop build ${{ github.sha }}"; git push origin HEAD:main }
