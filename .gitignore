@@ -50,3 +50,4 @@ Thumbs.db
 
 # Downloads served by the web app
 !apps/web/public/downloads/*.zip
+!apps/web/public/downloads/*.dmg

@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, MonitorDown, Puzzle } from "lucide-react";
+import { Download, Laptop, MonitorDown, Puzzle } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,14 @@ const DOWNLOADS = [
     tone: "bg-accent text-primary",
   },
   {
+    href: "/downloads/Smarty-ERP-macOS-AppleSilicon.dmg",
+    file: "Smarty-ERP-macOS-AppleSilicon.dmg",
+    title: "Mac app (Apple Silicon)",
+    body: "For Macs with M1, M2, M3 or M4 chips. First open: right-click the app › Open.",
+    icon: Laptop,
+    tone: "bg-secondary text-foreground",
+  },
+  {
     href: "/downloads/Smarty-ERP-Claude-plugin.zip",
     file: "Smarty-ERP-Claude-plugin.zip",
     title: "Claude plugin",
@@ -23,7 +31,7 @@ const DOWNLOADS = [
   },
 ] as const;
 
-/** Icon-rail Downloads button: the Windows app and the Claude plugin. */
+/** Icon-rail Downloads button: the Windows and Mac apps and the Claude plugin. */
 export function DownloadsMenu() {
   return (
     <Popover>

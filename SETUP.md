@@ -118,7 +118,7 @@ Run `npx vercel@latest integration add inngest`. The first time, it prints a lin
 
 ## 12. Desktop apps
 - **Windows:** after the push in step 9, wait for **Actions › Desktop app (Windows)** to finish (about 6 minutes). It commits `Smarty-ERP-Windows-Setup.exe` to `apps/web/public/downloads/`, and that push redeploys the site. To rebuild on demand, use **Run workflow** on that workflow.
-- **Mac (optional, needs a Mac):** `xcode-select --install`, install Rust (`https://rustup.rs`), then `cd apps/desktop && npm ci && npm run build:arm64`. Copy the DMG to `apps/web/public/downloads/` and add it to `src/erp/shell/downloads-menu.tsx`.
+- **Mac (Apple Silicon):** **Actions › Desktop app (Mac, Apple Silicon)** builds the DMG on a GitHub Mac runner and commits `Smarty-ERP-macOS-AppleSilicon.dmg` to `apps/web/public/downloads/`, served from the Downloads button. The app is not notarised, so on first open the user right-clicks the app and chooses **Open**.
 
 ## 13. Check everything
 Run these against `https://<name>.vercel.app`:

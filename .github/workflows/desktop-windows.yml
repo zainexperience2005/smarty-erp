@@ -48,4 +48,4 @@ jobs:
           Copy-Item apps/desktop/out/Smarty-ERP-Windows-Setup.exe apps/web/public/downloads/Smarty-ERP-Windows-Setup.exe -Force
           git add apps/web/public/downloads/Smarty-ERP-Windows-Setup.exe
           git diff --cached --quiet
-          if ($LASTEXITCODE -ne 0) { git commit -m "Windows installer from desktop build ${{ github.sha }}"; git push origin HEAD:main }
+          if ($LASTEXITCODE -ne 0) { git commit -m "Windows installer from desktop build ${{ github.sha }}"; foreach ($i in 1..3) { git push origin HEAD:main; if ($LASTEXITCODE -eq 0) { break }; git pull --rebase origin main } }

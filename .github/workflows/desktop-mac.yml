@@ -1,0 +1,52 @@
+name: Desktop app (Mac, Apple Silicon)
+
+# Builds the Smarty ERP Mac app for Apple Silicon (Tauri, DMG) and publishes it to the web app downloads.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["apps/desktop/**", ".github/workflows/desktop-mac.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest # Apple Silicon runner
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+      - run: npm ci
+      - run: npx tauri build --target aarch64-apple-darwin --bundles dmg
+      - name: Collect DMG
+        run: |
+          mkdir -p out
+          cp "$(ls src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg | head -1)" out/Smarty-ERP-macOS-AppleSilicon.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Smarty-ERP-macOS-AppleSilicon
+          path: apps/desktop/out/Smarty-ERP-macOS-AppleSilicon.dmg
+      # Publish where the web app's Downloads button serves it (the push deploys the site).
+      - name: Publish to the web app
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          cp apps/desktop/out/Smarty-ERP-macOS-AppleSilicon.dmg apps/web/public/downloads/Smarty-ERP-macOS-AppleSilicon.dmg
+          git add -f apps/web/public/downloads/Smarty-ERP-macOS-AppleSilicon.dmg
+          if ! git diff --cached --quiet; then
+            git commit -m "Mac (Apple Silicon) app from desktop build ${{ github.sha }}"
+            for i in 1 2 3; do git push origin HEAD:main && break; git pull --rebase origin main; done
+          fi
