@@ -43,8 +43,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp apps/desktop/out/Smarty-ERP-macOS-AppleSilicon.dmg "$RUNNER_TEMP/app.dmg"
+          git reset -q --hard && git clean -qfd
           git pull --rebase origin main
-          cp apps/desktop/out/Smarty-ERP-macOS-AppleSilicon.dmg apps/web/public/downloads/Smarty-ERP-macOS-AppleSilicon.dmg
+          cp "$RUNNER_TEMP/app.dmg" apps/web/public/downloads/Smarty-ERP-macOS-AppleSilicon.dmg
           git add -f apps/web/public/downloads/Smarty-ERP-macOS-AppleSilicon.dmg
           if ! git diff --cached --quiet; then
             git commit -m "Mac (Apple Silicon) app from desktop build ${{ github.sha }}"
