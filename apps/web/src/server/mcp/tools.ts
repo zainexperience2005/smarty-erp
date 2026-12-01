@@ -315,8 +315,9 @@ export async function callTool(caller: Caller, name: string, args: Record<string
   const meta: Meta = {};
   const ctx0 = await getAuth().$context;
   const u = (await ctx0.internalAdapter.findUserById(caller.userId)) as { id: string; name: string; email: string } | null;
-  const finish = (outcome: "ok" | "error" | "blocked", text: string) => {
-    void logCall({
+  // Awaited: on serverless hosts a pending write can be dropped once the response is sent.
+  const finish = async (outcome: "ok" | "error" | "blocked", text: string) => {
+    await logCall({
       userId: caller.userId,
       userEmail: u?.email ?? null,
       clientId: caller.clientId,
