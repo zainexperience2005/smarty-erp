@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { useErp } from "../lib/api";
 import { txnForType } from "../lib/txn";
 import { NAV, navPathFor, type NavApp } from "./nav-config";
@@ -40,12 +40,19 @@ export function isCreateOff(v: Visibility, it: { type?: string; href?: string })
   return list ? isPathOff(v, list.replace(/^\/app\//, "")) : false;
 }
 
+const noopSubscribe = () => () => {};
+
 export function useVisibility() {
-  const { S } = useErp();
+  const { S: data } = useErp();
+  const companies = useCompanies().data;
+  // The server renders the menu without data; the first client render must match it, even when the
+  // query cache already holds the user's data (otherwise React reports a hydration mismatch).
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const S = hydrated ? data : undefined;
   const hiddenApps = S?.config.hiddenApps;
   const hiddenPages = S?.config.hiddenPages;
   const isOwner = S?.currentUser.isOwner === true;
-  const isCeo = useCompanies().data?.globalRole === "ceo";
+  const isCeo = hydrated && companies?.globalRole === "ceo";
   return useMemo(() => {
     const v: Visibility = { hiddenApps, hiddenPages };
     return { v, nav: visibleNav(v, isOwner, isCeo), off: (path: string) => isPathOff(v, path) };

@@ -61,7 +61,7 @@ function useDashboardPrefs() {
 
 function Widget({ title, description, action, children, wide }: { title: string; description?: string; action?: ReactNode; children: ReactNode; wide?: boolean }) {
   return (
-    <section className={`flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 ${wide ? "lg:col-span-2" : ""}`} aria-label={title}>
+    <section className={`flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-5 shadow-card ${wide ? "lg:col-span-2" : ""}`} aria-label={title}>
       <header className="flex items-start justify-between gap-2">
         <div>
           <h2 className="font-semibold">{title}</h2>
@@ -74,10 +74,9 @@ function Widget({ title, description, action, children, wide }: { title: string;
   );
 }
 
-const incomeConfig = { income: { label: "Income", color: "var(--chart-3)" }, expenses: { label: "Expenses", color: "var(--chart-1)" } } satisfies ChartConfig;
+const incomeConfig = { income: { label: "Income", color: "var(--chart-1)" }, expenses: { label: "Expenses", color: "var(--chart-2)" } } satisfies ChartConfig;
 const cashConfig = { cash: { label: "Cash", color: "var(--chart-2)" } } satisfies ChartConfig;
-const barConfig = { value: { label: "PKR", color: "var(--chart-2)" } } satisfies ChartConfig;
-const ageConfig = { ar: { label: "Owed to you", color: "var(--chart-3)" }, ap: { label: "You owe", color: "var(--chart-4)" } } satisfies ChartConfig;
+const ageConfig = { ar: { label: "Owed to you", color: "var(--chart-1)" }, ap: { label: "You owe", color: "var(--chart-5)" } } satisfies ChartConfig;
 
 export function DashboardsScreen() {
   return <WithData resources={["ledger", "documents", "allocations", "items"]}>{(S) => <Dashboards S={S} />}</WithData>;
@@ -138,8 +137,8 @@ function Dashboards({ S }: { S: ErpData }) {
             <YAxis tickFormatter={short} tickLine={false} axisLine={false} width={44} fontSize={11} />
             <ChartTooltip content={<ChartTooltipContent formatter={(v, n) => `${incomeConfig[n as keyof typeof incomeConfig]?.label ?? n}: ${money(v)}`} />} />
             <ChartLegend content={<ChartLegendContent />} />
-            <Bar dataKey="income" fill="var(--color-income)" radius={3} />
-            <Bar dataKey="expenses" fill="var(--color-expenses)" radius={3} />
+            <Bar dataKey="income" fill="var(--color-income)" radius={[4, 4, 0, 0]} maxBarSize={16} />
+            <Bar dataKey="expenses" fill="var(--color-expenses)" radius={[4, 4, 0, 0]} maxBarSize={16} />
           </BarChart>
         </ChartContainer>
       </Widget>
@@ -239,18 +238,31 @@ function Dashboards({ S }: { S: ErpData }) {
   );
 }
 
+/** Ranked list with share bars (Stitch "Top customers"); amounts are exact, the bar is relative to the largest row. */
 function TopList({ title, description, rows, link }: { title: string; description: string; rows: { name: string; value: number }[]; link: string }) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  const total = rows.reduce((t, r) => t + r.value, 0);
   return (
     <Widget title={title} description={description} action={<Link href={link} className="text-xs font-medium text-brand-dark hover:underline">Report</Link>}>
       {rows.length ? (
-        <ChartContainer config={barConfig} className="aspect-auto h-60 w-full">
-          <BarChart data={rows} layout="vertical" margin={{ left: 8 }}>
-            <XAxis type="number" hide />
-            <YAxis type="category" dataKey="name" tickLine={false} axisLine={false} width={110} fontSize={11} />
-            <ChartTooltip content={<ChartTooltipContent hideIndicator formatter={(v) => money(v)} />} />
-            <Bar dataKey="value" fill="var(--color-value)" radius={3} />
-          </BarChart>
-        </ChartContainer>
+        <ol className="flex flex-col gap-3.5 py-1">
+          {rows.map((r, i) => (
+            <li key={r.name} className="flex flex-col gap-1.5">
+              <div className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="min-w-0 truncate">
+                  <span className="mr-2 text-xs text-muted-foreground tabular-nums">{i + 1}</span>
+                  {r.name}
+                </span>
+                <span className="shrink-0 font-mono text-[13px] tabular-nums">
+                  {money(r.value)} <span className="text-muted-foreground">({total ? Math.round((r.value / total) * 100) : 0}%)</span>
+                </span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+                <div className={i === 0 ? "h-full rounded-full bg-primary" : "h-full rounded-full bg-primary/45"} style={{ width: `${(r.value / max) * 100}%` }} />
+              </div>
+            </li>
+          ))}
+        </ol>
       ) : (
         <p className="py-16 text-center text-sm text-muted-foreground">Nothing posted in this period.</p>
       )}

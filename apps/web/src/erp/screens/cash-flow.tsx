@@ -1,18 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Plus, TriangleAlert } from "lucide-react";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from "recharts";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useMemo, useState } from "react";
+import { Plus, TriangleAlert } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, ReferenceLine, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader, FilterBar, printPage } from "../kit";
 import { DialogForm, SelectInput, TextInput } from "../kit/fields";
-import { firstShortfall, forecast, type ForecastSource, type PlanItem } from "../lib/cash-forecast";
+import { firstShortfall, forecast, type ForecastSource, type ForecastWeek, type PlanItem } from "../lib/cash-forecast";
 import { cashAt, lastTwelveMonths } from "../lib/kpis";
 import { fmt, today } from "../lib/format";
 import type { ErpData } from "../lib/types";
@@ -60,10 +60,20 @@ const overviewConfig = { in: { label: "Money in", color: "var(--chart-3)" }, out
 const balanceConfig = { balance: { label: "Cash", color: "var(--chart-2)" } } satisfies ChartConfig;
 
 function CashFlow({ S }: { S: ErpData }) {
+  const { dialog } = useUI();
   const [tab, setTab] = useState<"overview" | "planner">("planner");
   return (
     <ScreenFrame wide>
-      <PageHeader crumbs={[REPORTS_CRUMB, { label: "Cash flow" }]} title="Cash flow" description="Where your cash has been, and where it is heading over the next 13 weeks." />
+      <PageHeader
+        crumbs={[REPORTS_CRUMB, { label: "Cash flow" }]}
+        title="Cash flow & 13-week planner"
+        description="Where your cash has been, and projected money in, money out and weekly closing cash across your PKR bank accounts."
+        primary={
+          <Button size="lg" onClick={() => dialog("Add planned item", <PlanItemForm />, { size: "md" })}>
+            <Plus aria-hidden /> Add planned item
+          </Button>
+        }
+      />
       <FilterBar onPrint={printPage} />
       <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
         <TabsList variant="line">
@@ -86,14 +96,14 @@ function Overview({ S }: { S: ErpData }) {
   }, [S]);
   return (
     <div className="grid gap-4 lg:grid-cols-2" data-print-grid>
-      <section className="flex flex-col gap-1 rounded-xl border bg-card p-4 lg:col-span-2">
+      <section className="flex flex-col gap-1 rounded-xl border bg-card p-5 shadow-card lg:col-span-2">
         <p className="text-sm text-muted-foreground">Cash in bank today</p>
         <p className="text-3xl font-bold tabular-nums">PKR {fmt(cashAt(S, today()))}</p>
         <Link href="/app/banking" className="text-xs font-medium text-brand-dark hover:underline">
           Bank transactions
         </Link>
       </section>
-      <section className="flex flex-col gap-3 rounded-xl border bg-card p-4" aria-label="Money in and out">
+      <section className="flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-card" aria-label="Money in and out">
         <h2 className="font-semibold">Money in and out</h2>
         <ChartContainer config={overviewConfig} className="aspect-auto h-64 w-full">
           <BarChart data={data}>
@@ -107,7 +117,7 @@ function Overview({ S }: { S: ErpData }) {
           </BarChart>
         </ChartContainer>
       </section>
-      <section className="flex flex-col gap-3 rounded-xl border bg-card p-4" aria-label="Cash balance">
+      <section className="flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-card" aria-label="Cash balance">
         <h2 className="font-semibold">Cash balance at month end</h2>
         <ChartContainer config={balanceConfig} className="aspect-auto h-64 w-full">
           <AreaChart data={data}>
@@ -123,101 +133,172 @@ function Overview({ S }: { S: ErpData }) {
   );
 }
 
+const plannerConfig = {
+  in: { label: "Money in", color: "var(--brand-teal)" },
+  out: { label: "Money out", color: "var(--muted-foreground)" },
+  closing: { label: "Closing balance", color: "var(--primary)" },
+} satisfies ChartConfig;
+/** Whole rupees for the week grid (the forecast is an estimate; exact amounts are in each document). */
+const rupees = (minor: number) => Math.round(minor / 100).toLocaleString("en-PK");
+
 function Planner({ S }: { S: ErpData }) {
   const { dialog } = useUI();
   const [include, setInclude] = useState<ForecastSource[]>(SOURCES.map((s) => s.id));
   const [openWeek, setOpenWeek] = useState<string | null>(null);
   const weeks = useMemo(() => forecast(S, today(), WEEKS, S.recurring, S.cashPlan, include), [S, include]);
   const short_ = firstShortfall(weeks);
-  const chart = weeks.map((w) => ({ week: dayMonth(w.start), balance: pkr(w.closing) }));
+  const shortIndex = short_ ? weeks.indexOf(short_) : -1;
+  const chart = weeks.map((w, i) => ({ week: `W${i + 1}`, label: `${dayMonth(w.start)} – ${dayMonth(w.end)}`, in: pkr(w.in), out: pkr(w.out), closing: pkr(w.closing) }));
   const canChange = (p: PlanItem & { creator?: string }) => p.creator === S.currentUser.id || S.currentUser.isOwner;
-
+  const selected = weeks.find((w) => w.start === openWeek);
+  const bySource = (w: ForecastWeek, src: ForecastSource) => w.events.filter((e) => e.source === src).reduce((t, e) => t + e.amount, 0);
+  const LINES: { source: ForecastSource; label: string; tone: "in" | "out" }[] = [
+    { source: "invoices", label: "+ Open invoices", tone: "in" },
+    { source: "bills", label: "− Unpaid bills", tone: "out" },
+    { source: "recurring", label: "± Recurring", tone: "out" },
+    { source: "planned", label: "± Planned items", tone: "out" },
+  ];
+  const lines = LINES.filter((l) => include.includes(l.source)).map((l) => ({ ...l, value: (w: ForecastWeek) => bySource(w, l.source) }));
   return (
     <div className="flex flex-col gap-4">
       {short_ ? (
-        <Alert variant="destructive">
-          <TriangleAlert />
-          <AlertTitle>Cash may run short in the week of {dayMonth(short_.start)}</AlertTitle>
-          <AlertDescription>The forecast balance falls to PKR {fmt(short_.closing)}. Chase open invoices, move bills or add expected money in below.</AlertDescription>
-        </Alert>
+        <div role="alert" className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-danger-soft p-4 text-sm">
+          <TriangleAlert className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-foreground">
+              Projected cash shortfall in week {shortIndex + 1} ({dayMonth(short_.start)} – {dayMonth(short_.end)})
+            </p>
+            <p className="text-muted-foreground">
+              Closing balance drops to <span className="font-mono font-semibold text-destructive">PKR {rupees(short_.closing)}</span>. Chase open invoices, move bills or add expected money in below.
+            </p>
+          </div>
+          <Button variant="outline" size="sm" className="shrink-0 bg-card" onClick={() => setOpenWeek(short_.start)} data-print="hide">
+            Show week {shortIndex + 1}
+          </Button>
+        </div>
       ) : (
-        <p className="text-sm text-muted-foreground">Cash stays above zero for the next {WEEKS} weeks with the items included below.</p>
+        <p className="rounded-xl border border-success/20 bg-success-soft/50 p-3 text-sm text-success">Cash stays above zero for the next {WEEKS} weeks with the items included below.</p>
       )}
-      <div className="grid gap-4 lg:grid-cols-[1fr_18rem]" data-print-grid>
-        <section className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4" aria-label="Forecast">
-          <h2 className="font-semibold">Forecast cash balance</h2>
-          <ChartContainer config={balanceConfig} className="aspect-auto h-64 w-full">
-            <AreaChart data={chart}>
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="week" tickLine={false} axisLine={false} fontSize={11} />
-              <YAxis tickFormatter={short} tickLine={false} axisLine={false} width={44} fontSize={11} />
-              <ReferenceLine y={0} stroke="var(--destructive)" strokeDasharray="4 4" />
-              <ChartTooltip content={<ChartTooltipContent formatter={(v) => money(v)} />} />
-              <Area dataKey="balance" type="monotone" stroke="var(--color-balance)" fill="var(--color-balance)" fillOpacity={0.15} strokeWidth={2} />
-            </AreaChart>
-          </ChartContainer>
-        </section>
-        <section className="flex flex-col gap-2 rounded-xl border bg-card p-4" aria-label="Included in the forecast">
-          <h2 className="font-semibold">Include</h2>
-          {SOURCES.map((s) => (
-            <label key={s.id} className="flex items-center gap-2 text-sm">
-              <Checkbox checked={include.includes(s.id)} onCheckedChange={(on) => setInclude((c) => (on ? [...c, s.id] : c.filter((x) => x !== s.id)))} />
-              {s.label}
-            </label>
-          ))}
-          <p className="mt-1 text-xs text-muted-foreground">Overdue invoices and bills are counted in the first week. Foreign-currency documents use their own exchange rate.</p>
-        </section>
-      </div>
 
-      <section className="overflow-hidden rounded-xl border bg-card" aria-label="Week by week">
+      <section className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-5 shadow-card" aria-label="Forecast">
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="font-semibold">{WEEKS}-week cash projection</h2>
+            <p className="text-xs text-muted-foreground">
+              Opening cash: PKR {rupees(weeks[0]?.opening ?? 0)} · PKR bank accounts · overdue items fall in week 1
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1" data-print="hide" role="group" aria-label="Included in the forecast">
+            {SOURCES.map((s) => (
+              <label key={s.id} className="flex items-center gap-1.5 text-xs font-medium">
+                <Checkbox checked={include.includes(s.id)} onCheckedChange={(on) => setInclude((c) => (on ? [...c, s.id] : c.filter((x) => x !== s.id)))} />
+                {s.label}
+              </label>
+            ))}
+          </div>
+        </header>
+        <ChartContainer config={plannerConfig} className="aspect-auto h-64 w-full">
+          <ComposedChart data={chart} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            <CartesianGrid vertical={false} strokeDasharray="3 3" />
+            <XAxis dataKey="week" tickLine={false} axisLine={false} fontSize={11} />
+            <YAxis tickFormatter={short} tickLine={false} axisLine={false} width={48} fontSize={11} />
+            <ReferenceLine y={0} stroke="var(--destructive)" strokeDasharray="4 4" />
+            <ChartTooltip content={<ChartTooltipContent labelFormatter={(_, p) => (p?.[0]?.payload as { label?: string } | undefined)?.label ?? ""} formatter={(v, n) => `${plannerConfig[n as keyof typeof plannerConfig]?.label ?? n}: ${money(v)}`} />} />
+            <ChartLegend content={<ChartLegendContent />} />
+            <Bar dataKey="in" fill="var(--color-in)" radius={[3, 3, 0, 0]} maxBarSize={18} />
+            <Bar dataKey="out" fill="var(--color-out)" fillOpacity={0.55} radius={[3, 3, 0, 0]} maxBarSize={18}>
+              {chart.map((_, i) => (
+                <Cell key={i} fill={i === shortIndex ? "var(--destructive)" : "var(--color-out)"} fillOpacity={i === shortIndex ? 1 : 0.55} />
+              ))}
+            </Bar>
+            <Line dataKey="closing" type="linear" stroke="var(--color-closing)" strokeWidth={2} dot={false} isAnimationActive={false} />
+          </ComposedChart>
+        </ChartContainer>
+      </section>
+
+      <section className="overflow-hidden rounded-xl border bg-card shadow-card print-landscape" aria-label="Week by week">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3.5">
+          <h2 className="font-semibold">{WEEKS}-week planner (PKR)</h2>
+          <p className="text-xs text-muted-foreground" data-print="hide">Select a week to see what is in it</p>
+        </header>
         <Table>
           <TableHeader>
-            <TableRow>
-              <TableHead>Week</TableHead>
-              <TableHead className="text-right">Opening</TableHead>
-              <TableHead className="text-right">Money in</TableHead>
-              <TableHead className="text-right">Money out</TableHead>
-              <TableHead className="text-right">Closing</TableHead>
+            <TableRow className="bg-muted/50 hover:bg-muted/50">
+              <TableHead className="sticky left-0 z-[1] h-10 min-w-40 bg-muted text-xs font-semibold text-muted-foreground">Line item</TableHead>
+              {weeks.map((w, i) => (
+                <TableHead key={w.start} className={cn("h-10 text-right text-xs font-semibold whitespace-nowrap", i === shortIndex ? "text-destructive" : "text-muted-foreground")}>
+                  <button type="button" className={cn("rounded px-1 hover:underline", openWeek === w.start && "bg-accent text-accent-foreground")} onClick={() => setOpenWeek(openWeek === w.start ? null : w.start)} aria-pressed={openWeek === w.start}>
+                    W{i + 1} ({dayMonth(w.start)})
+                  </button>
+                </TableHead>
+              ))}
             </TableRow>
           </TableHeader>
           <TableBody>
-            {weeks.map((w) => (
-              <Fragment key={w.start}>
-                <TableRow className={w.events.length ? "cursor-pointer" : undefined} onClick={() => w.events.length && setOpenWeek(openWeek === w.start ? null : w.start)}>
-                  <TableCell className="flex items-center gap-1">
-                    {w.events.length ? openWeek === w.start ? <ChevronDown className="size-4" aria-hidden /> : <ChevronRight className="size-4" aria-hidden /> : <span className="w-4" />}
-                    {dayMonth(w.start)} – {dayMonth(w.end)}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{fmt(w.opening)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{w.in ? fmt(w.in) : ""}</TableCell>
-                  <TableCell className="text-right tabular-nums">{w.out ? fmt(w.out) : ""}</TableCell>
-                  <TableCell className={`text-right font-medium tabular-nums ${w.closing < 0 ? "text-destructive" : ""}`}>{fmt(w.closing)}</TableCell>
-                </TableRow>
-                {openWeek === w.start &&
-                  w.events.map((e, i) => (
-                    <TableRow key={i} className="bg-muted/30 text-xs">
-                      <TableCell className="pl-9">
-                        {dayMonth(e.date)} · {e.path ? <Link href={e.path} className="text-brand-dark hover:underline">{e.label}</Link> : e.label}
-                      </TableCell>
-                      <TableCell />
-                      <TableCell className="text-right tabular-nums">{e.amount > 0 ? fmt(e.amount) : ""}</TableCell>
-                      <TableCell className="text-right tabular-nums">{e.amount < 0 ? fmt(-e.amount) : ""}</TableCell>
-                      <TableCell className="text-muted-foreground">{SOURCES.find((s) => s.id === e.source)?.label}</TableCell>
-                    </TableRow>
-                  ))}
-              </Fragment>
+            <TableRow>
+              <TableCell className="sticky left-0 z-[1] bg-card py-2.5 font-medium">Opening cash</TableCell>
+              {weeks.map((w) => (
+                <TableCell key={w.start} className={cn("py-2.5 text-right font-mono text-[13px] tabular-nums", w.opening < 0 && "text-destructive")}>{rupees(w.opening)}</TableCell>
+              ))}
+            </TableRow>
+            {lines.map((l) => (
+              <TableRow key={l.label}>
+                <TableCell className={cn("sticky left-0 z-[1] bg-card py-2.5 text-sm", l.tone === "in" ? "text-success" : "text-muted-foreground")}>{l.label}</TableCell>
+                {weeks.map((w) => {
+                  const v = l.value(w);
+                  return (
+                    <TableCell key={w.start} className={cn("py-2.5 text-right font-mono text-[13px] tabular-nums", v > 0 ? "text-success" : v < 0 ? "text-foreground" : "text-muted-foreground/60")}>
+                      {v ? rupees(v) : "–"}
+                    </TableCell>
+                  );
+                })}
+              </TableRow>
             ))}
           </TableBody>
+          <TableFooter>
+            <TableRow data-total className="bg-muted/50 font-semibold hover:bg-muted/50">
+              <TableCell className="sticky left-0 z-[1] bg-muted py-3">Closing cash</TableCell>
+              {weeks.map((w, i) => (
+                <TableCell key={w.start} className={cn("py-3 text-right font-mono text-[13px] tabular-nums", w.closing < 0 ? "bg-danger-soft text-destructive" : i === shortIndex + 1 && shortIndex >= 0 ? "text-warning" : "")}>
+                  {rupees(w.closing)}
+                </TableCell>
+              ))}
+            </TableRow>
+          </TableFooter>
         </Table>
+        {selected && (
+          <div className="border-t bg-muted/20 px-5 py-4" data-print="hide">
+            <h3 className="mb-2 text-sm font-semibold">
+              Week {weeks.indexOf(selected) + 1}: {dayMonth(selected.start)} – {dayMonth(selected.end)}
+            </h3>
+            {selected.events.length ? (
+              <ul className="divide-y rounded-lg border bg-card text-sm">
+                {selected.events.map((e, i) => (
+                  <li key={i} className="flex flex-wrap items-center gap-3 px-3 py-2">
+                    <span className="w-16 text-muted-foreground">{dayMonth(e.date)}</span>
+                    <span className="min-w-0 flex-1 truncate">{e.path ? <Link href={e.path} className="text-brand-dark hover:underline">{e.label}</Link> : e.label}</span>
+                    <span className="text-xs text-muted-foreground">{SOURCES.find((s) => s.id === e.source)?.label}</span>
+                    <span className={cn("w-32 text-right font-mono tabular-nums", e.amount > 0 ? "text-success" : "text-foreground")}>
+                      {e.amount > 0 ? "+" : "−"}
+                      {fmt(Math.abs(e.amount))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">Nothing expected in this week.</p>
+            )}
+          </div>
+        )}
       </section>
 
-      <section className="flex flex-col gap-3 rounded-xl border bg-card p-4" aria-label="Planned items">
+      <section className="flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-card" aria-label="Planned items">
         <header className="flex items-center justify-between gap-2">
           <div>
             <h2 className="font-semibold">Planned items</h2>
             <p className="text-xs text-muted-foreground">Expected money in or out that is not in the books yet. Shared with everyone in the company.</p>
           </div>
-          <Button onClick={() => dialog("Add planned item", <PlanItemForm />, { size: "md" })}>
+          <Button variant="outline" onClick={() => dialog("Add planned item", <PlanItemForm />, { size: "md" })}>
             <Plus data-icon="inline-start" /> Add item
           </Button>
         </header>

@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bar, BarChart, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, Cell, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { Download } from "lucide-react";
+import { Download, SlidersHorizontal } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -16,7 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { postAction, useErp } from "../lib/api";
 import { download } from "../lib/format";
-import { DateRangeChip, FilterBar, FilterSelect, PageHeader, resolveRange, type DateRange, printPage } from "../kit";
+import { DateRangeChip, FilterBar, FilterSelect, PageHeader, StatusBadge, resolveRange, type DateRange, printPage } from "../kit";
 import { DialogForm, InfoNote, SelectInput, TextAreaInput, TextInput } from "../kit/fields";
 import { SectionTitle, SimpleTable } from "../kit/simple-table";
 import { useMutate, useUI } from "../ui/feedback";
@@ -62,7 +63,6 @@ type Run = {
 };
 type Usage = { owner: boolean; runs: Run[]; month: { spent: string; budget: number | null; day: number; days: number } };
 
-const STATUS_TONE: Record<Run["status"], "secondary" | "destructive" | "outline"> = { ok: "secondary", blocked: "destructive", error: "destructive", "over-budget": "outline" };
 
 export function AgentRunsScreen() {
   const [range, setRange] = useState<DateRange>({ preset: "thisMonth" });
@@ -97,33 +97,125 @@ export function AgentRunsScreen() {
     download("agent-runs.csv", rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n"), "text/csv");
   };
 
+  const owner = q.data?.owner === true;
+  const used = m?.budget ? (Number(m.spent) / m.budget) * 100 : null;
+  const totalCost = runs.reduce((t, r) => t + Number(r.cost_micro_usd), 0);
+  const totalTokens = runs.reduce((t, r) => t + Number(r.input_tokens) + Number(r.output_tokens), 0);
+  const monthLabel = new Date().toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "Asia/Karachi" });
+  const chartData = totals.slice(0, 20).map(([label, total]) => ({ label: group === "day" ? dayLabel(label) : label, cost: total.cost / 1_000_000, runs: total.runs }));
+  if (group === "day") chartData.reverse();
+  const peak = Math.max(0, ...chartData.map((d) => d.cost));
+  const left = m?.budget ? m.budget - Number(m.spent) : 0;
+
   return (
-    <ScreenFrame>
-      <PageHeader crumbs={crumbs("Runs & usage")} title="Runs & usage" />
-      <section className="grid gap-3 sm:grid-cols-3">
-        <Stat label={q.data?.owner ? "Company spend this month" : "Your spend this month"} value={m ? usd(m.spent, 2) : undefined} />
-        <Stat label="Monthly budget" value={m ? (m.budget ? usd(m.budget, 2) : "Not set") : undefined} hint={m?.budget ? `${Math.round((Number(m.spent) / m.budget) * 100)}% used` : undefined} />
-        <Stat label="Forecast for month end" value={m ? usd(forecast, 2) : undefined} hint={m ? `Day ${m.day} of ${m.days}` : undefined} />
+    <ScreenFrame wide>
+      <PageHeader
+        crumbs={crumbs("Runs & usage")}
+        title="Runs & usage"
+        description="Agent spend against the monthly budget, and every run with its model, tokens and cost."
+        actions={
+          owner ? (
+            <Button variant="outline" size="lg" render={<Link href="/app/agent/settings?tab=budgets" />} nativeButton={false}>
+              <SlidersHorizontal aria-hidden /> Adjust monthly budget
+            </Button>
+          ) : undefined
+        }
+      />
+      <section className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" data-print-grid>
+        <article className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-card">
+          <header className="flex items-start justify-between gap-2">
+            <h2 className="font-semibold">{owner ? "Monthly spend vs budget" : "Your spend this month"}</h2>
+            <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">{monthLabel}</span>
+          </header>
+          {m ? (
+            <>
+              <p className="text-2xl font-semibold tracking-tight tabular-nums">
+                {usd(m.spent, 2)} <span className="text-sm font-normal text-muted-foreground">{m.budget ? `/ ${usd(m.budget, 2)} budget` : "· no monthly budget set"}</span>
+              </p>
+              {used !== null && (
+                <div className="flex flex-col gap-1.5">
+                  <div className="h-2.5 overflow-hidden rounded-full bg-muted" role="img" aria-label={`${used.toFixed(1)}% of the monthly budget used`}>
+                    <div className={cn("h-full rounded-full", used >= 100 ? "bg-destructive" : "bg-gradient-to-r from-primary to-brand-teal")} style={{ width: `${Math.min(100, used)}%` }} />
+                  </div>
+                  <p className="flex justify-between gap-2 text-xs">
+                    <span className="text-muted-foreground">{used.toFixed(1)}% used</span>
+                    <span className={cn("font-mono", left < 0 ? "text-destructive" : "text-success")}>{left < 0 ? `${usd(-left, 2)} over` : `${usd(left, 2)} remaining`}</span>
+                  </p>
+                </div>
+              )}
+            </>
+          ) : (
+            <Skeleton className="h-16 w-full" />
+          )}
+          <dl className="mt-auto grid grid-cols-3 gap-3 border-t pt-3 text-xs">
+            <div>
+              <dt className="text-muted-foreground">Runs in period</dt>
+              <dd className="mt-0.5 text-base font-semibold tabular-nums">{q.isLoading ? "…" : num(runs.length)}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Avg cost / run</dt>
+              <dd className="mt-0.5 font-mono text-base font-semibold">{runs.length ? usd(totalCost / runs.length, 3) : "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Month-end forecast</dt>
+              <dd className="mt-0.5 font-mono text-base font-semibold">{m ? usd(forecast, 2) : "…"}</dd>
+            </div>
+          </dl>
+        </article>
+        <article className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-5 shadow-card">
+          <header className="flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-semibold">Spend by {group}</h2>
+              <p className="text-xs text-muted-foreground">
+                {num(runs.length)} runs · {usd(totalCost, 2)} in the selected period
+              </p>
+            </div>
+            <span className="font-mono text-xs font-medium text-primary">{compactTokens(totalTokens)} tokens</span>
+          </header>
+          {chartData.length ? (
+            <ChartContainer config={{ cost: { label: "Spend (USD)", color: "var(--primary)" } }} className="aspect-auto h-48 w-full">
+              <BarChart accessibilityLayer data={chartData} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+                <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} fontSize={11} />
+                <YAxis hide />
+                <ChartTooltip content={<ChartTooltipContent formatter={(v, _n, item) => `$${Number(v).toFixed(4)} · ${(item.payload as { runs: number }).runs} runs`} />} />
+                <Bar dataKey="cost" radius={[6, 6, 0, 0]} maxBarSize={36}>
+                  {chartData.map((d, i) => (
+                    <Cell key={i} fill={d.cost === peak ? "var(--primary)" : "var(--chart-3)"} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ChartContainer>
+          ) : (
+            <p className="flex h-48 items-center justify-center text-sm text-muted-foreground">{q.isLoading ? "Loading…" : "No runs in this period."}</p>
+          )}
+        </article>
       </section>
       <FilterBar onPrint={printPage}>
         <DateRangeChip value={range} onChange={setRange} />
-        <FilterSelect label="Status" value={status} onChange={setStatus} options={[{ value: "all", label: "All statuses" }, { value: "ok", label: "OK" }, { value: "blocked", label: "Blocked" }, { value: "error", label: "Error" }, { value: "over-budget", label: "Over budget" }]} />
+        <FilterSelect label="Status" value={status} onChange={setStatus} options={[{ value: "all", label: "All statuses" }, { value: "ok", label: "Completed" }, { value: "blocked", label: "Blocked" }, { value: "error", label: "Error" }, { value: "over-budget", label: "Over budget" }]} />
         <FilterSelect label="Totals by" value={group} onChange={(v) => setGroup(v as typeof group)} options={[{ value: "day", label: "Day" }, { value: "model", label: "Model" }, { value: "user", label: "User" }]} />
         <Button variant="outline" size="sm" className="ml-auto" onClick={exportCsv} disabled={!runs.length}>
           <Download data-icon="inline-start" />
           CSV
         </Button>
       </FilterBar>
-      {totals.length > 0 && (
-        <ChartContainer config={{ cost: { label: "Spend (USD)", color: "var(--primary)" } }} className="aspect-auto h-56 w-full">
-          <BarChart accessibilityLayer data={totals.slice(0, 20).map(([label, total]) => ({ label, cost: total.cost / 1_000_000 }))}>
-            <XAxis dataKey="label" tickMargin={8} />
-            <YAxis />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <Bar dataKey="cost" fill="var(--color-cost)" radius={4} />
-          </BarChart>
-        </ChartContainer>
-      )}
+      <SectionTitle>Recent runs</SectionTitle>
+      <SimpleTable
+        loading={q.isLoading}
+        cols={["Run", "Date", ...(owner ? ["User"] : []), "Model", { label: "In / out tokens", align: "right" }, { label: "Cost", align: "right" }, { label: "Steps", align: "right" }, "Tools", "Status"]}
+        rows={runs.slice(0, 500).map((r) => [
+          <span key="id" className="font-mono text-xs font-medium text-primary">{r.id.slice(0, 8).toUpperCase()}</span>,
+          <span key="d" className="whitespace-nowrap">{when(r.created)}</span>,
+          ...(owner ? [r.user_name] : []),
+          r.model_label,
+          <span key="tk" className="font-mono text-[13px]">{`${num(r.input_tokens)} / ${num(r.output_tokens)}`}</span>,
+          <span key="c" className="font-mono text-[13px]">{usd(r.cost_micro_usd)}</span>,
+          String(r.steps),
+          <span key="t" className="text-xs text-muted-foreground">{r.tools.map((t) => `${t.name}${t.ok ? "" : " ✕"}`).join(", ") || "—"}</span>,
+          <StatusBadge key="s" status={RUN_STATUS[r.status]} />,
+        ])}
+        empty="No runs in this period."
+      />
       <SectionTitle>Totals by {group}</SectionTitle>
       <SimpleTable
         dense
@@ -132,36 +224,13 @@ export function AgentRunsScreen() {
         rows={totals.map(([k, t]) => [k, num(t.runs), num(t.input), num(t.output), usd(t.cost)])}
         empty="No runs in this period."
       />
-      <SectionTitle>Runs</SectionTitle>
-      <SimpleTable
-        dense
-        loading={q.isLoading}
-        cols={["Date", ...(q.data?.owner ? ["User"] : []), "Model", { label: "In / out tokens", align: "right" }, { label: "Cost", align: "right" }, { label: "Steps", align: "right" }, "Tools", "Status"]}
-        rows={runs.slice(0, 500).map((r) => [
-          when(r.created),
-          ...(q.data?.owner ? [r.user_name] : []),
-          r.model_label,
-          `${num(r.input_tokens)} / ${num(r.output_tokens)}`,
-          usd(r.cost_micro_usd),
-          String(r.steps),
-          <span key="t" className="text-xs text-muted-foreground">{r.tools.map((t) => `${t.name}${t.ok ? "" : " ✕"}`).join(", ") || "—"}</span>,
-          <Badge key="s" variant={STATUS_TONE[r.status]}>{r.status}</Badge>,
-        ])}
-        empty="No runs in this period."
-      />
     </ScreenFrame>
   );
 }
 
-function Stat({ label, value, hint }: { label: string; value?: string; hint?: string }) {
-  return (
-    <div className="rounded-xl border bg-card p-4">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      {value === undefined ? <Skeleton className="mt-2 h-7 w-24" /> : <p className="mt-1 text-2xl font-bold tabular-nums">{value}</p>}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-    </div>
-  );
-}
+const RUN_STATUS: Record<Run["status"], string> = { ok: "Completed", blocked: "Blocked", error: "Error", "over-budget": "Over budget" };
+const dayLabel = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const compactTokens = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
 
 /* ─────────────────────────────── Incidents ─────────────────────────────── */
 

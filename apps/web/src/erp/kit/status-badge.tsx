@@ -24,6 +24,11 @@ const TONE: Record<string, string> = {
   Expired: NONE,
   "Locked · too many wrong codes": BAD,
   Inactive: NONE,
+  Completed: GOOD,
+  Current: GOOD,
+  Blocked: BAD,
+  Error: BAD,
+  "Over budget": WAIT,
 };
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {

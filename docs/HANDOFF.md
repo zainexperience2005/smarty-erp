@@ -1,4 +1,4 @@
-# Handoff (2 Dec 2026)
+# Handoff (2 Dec 2026, updated by the cloud session)
 
 Where the work stands, for a cloud session that continues from GitHub. Production: https://smarty-erp-zain.vercel.app (Vercel project `smarty-erp`, deploys on every push to `main`). Database: Neon project "smarty ERP" (direct, non-pooler URL in Vercel env). See `CLAUDE.md` §6 for history and `SETUP.md` for a fresh install.
 
@@ -19,21 +19,33 @@ Where the work stands, for a cloud session that continues from GitHub. Productio
 | Accounting | Rules (switch, category pills), Recurring (type pills), Journal (indigo numbers) | Done |
 | Accounting | Account history, Reclassify | Kit styling only (`accounting_*`) |
 | Expenses & Bills | Supplier detail (header card, open bills), Purchase cycle (step cards) | Done |
-| Expenses & Bills | Expense transactions, Suppliers, Bills, Bill payments, Quotations, Mileage | Kit styling only (`expenses_*` designs) |
+| Expenses & Bills | Expense transactions, Bills, Bill payments, Quotations (shared list: dates, due dates, pay buttons, pinned Action), Suppliers (status pills) | Done |
+| Expenses & Bills | Mileage | Kit styling only (`expenses_mileage`) |
 | Sales | Sales cycle cards, Invoices | Done |
 | Sales | Overview (invoiced vs collected, collection rate) | Done |
-| Sales | Sales transactions, Orders, Deliveries, Payments, Credit notes, Products & services | Kit styling only (`sales_*`) |
+| Sales | Sales transactions, Orders, Deliveries, Payments, Credit notes (shared list) | Done |
+| Sales | Products & services | Kit styling only (`sales_products_services`) |
 | Customer Hub | Overview (funnel cards, deals to watch), Opportunities (kanban), Customer detail | Done |
 | Customer Hub | Appointments (agenda by day) | Done |
-| Customer Hub | Customers, Leads, Estimates, Proposals, Contracts | Kit styling only (`customer_hub_*`) |
+| Customer Hub | Customers (status pills, Receive payment buttons), Estimates (shared list) | Done |
+| Customer Hub | Leads, Proposals, Contracts | Kit styling only (`customer_hub_*`) |
 | Inventory / Team | Inventory (stock tiles, status pills), Employees (avatars), Timesheet (hour chips) | Done |
-| Inventory | Purchase orders, Item receipts | Kit styling only |
+| Inventory | Purchase orders, Item receipts (shared list) | Done |
 | Projects | Project profit cards | Done |
 | Reports | Catalog (section cards, favourite tiles), Report sheet | Done |
-| Reports | Custom, Management pack, KPIs, Dashboards, Cash flow, Budgets | Kit styling only (`reports_*`) |
+| Reports | KPIs (compact cards, coloured change, sparklines), Budgets vs actual (summary cards, month groups, utilisation bars), Cash flow (shortfall banner, inflow/outflow chart, week grid), Dashboards (ranked share bars) | Done |
+| Reports | Custom reports, Management pack | Kit styling only (`reports_*`) |
 | Agent | Chat bubbles and approval card | Done |
-| Agent | Runs & usage, Incidents, Agent settings | Kit styling only (`ai_agent_*`) |
+| Agent | Runs & usage (spend vs budget, spend chart, status pills) | Done |
+| Agent | Incidents, Agent settings | Kit styling only (`ai_agent_*`) |
 | Settings | Panels, tabs, Company in two columns | Done; compare `settings_*` |
+
+## Checking screens without the live site
+The live site needs Google sign-in, so cloud sessions check screens on a local copy:
+- Postgres 16 is installed in the container: `initdb` as a non-root user, start it on port 5433, `createdb crossy_dev`.
+- `apps/web/.env.local` (git-ignored) with `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL=http://localhost:3100`, `OWNER_EMAIL`, placeholder Google values; then `SEED_DATABASE_URL=… npm run db:seed`.
+- Sign in by inserting a `session` row and a signed `crossy-erp.session_token` cookie, as `e2e/global-setup.ts` does, then screenshot with Playwright.
+- The Stitch designs load Tailwind from a CDN the container cannot reach. Compile each `code.html` locally with `tailwindcss@3` using its inline `tailwind.config` (it exports via `module.exports`) to see them.
 
 ## Open items
 1. Finish the "kit styling only" rows above, one app per commit. Check each at 1440 px and 390 px.

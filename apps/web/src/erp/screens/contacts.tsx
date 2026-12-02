@@ -117,6 +117,15 @@ function Contacts({ S, kind }: { S: ErpData; kind: Kind }) {
         cell: (c) => (c.getValue() ? <MoneyCell minor={c.getValue()} showCurrency={false} className="text-destructive" /> : <span className="text-muted-foreground">—</span>),
       }),
       col.display({
+        id: "standing",
+        header: "Status",
+        meta: { label: "Status" },
+        cell: (c) => {
+          const r = c.row.original;
+          return <StatusBadge status={!r.p.active ? "Inactive" : r.overdue > 0 ? "Overdue" : r.open > 0 ? "Open" : "Current"} />;
+        },
+      }),
+      col.display({
         id: "action",
         header: () => <span className="block text-right">Action</span>,
         enableHiding: false,
@@ -133,7 +142,7 @@ function Contacts({ S, kind }: { S: ErpData; kind: Kind }) {
                   </Button>
                 ) : null
               ) : first ? (
-                <Button variant="ghost" size="sm" className="text-brand-dark" onClick={() => create(cfg.pay, first.id)}>
+                <Button size="sm" className="h-7 rounded-md px-2.5 text-xs" onClick={() => create(cfg.pay, first.id)}>
                   {cfg.payLabel}
                 </Button>
               ) : (
