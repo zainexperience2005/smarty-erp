@@ -81,12 +81,15 @@ export function useDataTable<T extends RowData>({
   pageSize = 50,
   selectable = false,
   getRowId,
+  hidden,
 }: {
   data: T[];
   columns: KitColumn<T>[];
   pageSize?: number;
   selectable?: boolean;
   getRowId?: (row: T) => string;
+  /** Column ids hidden at first; people can show them again from column settings. */
+  hidden?: string[];
 }): KitTable<T> {
   return useTable({
     features: kitFeatures,
@@ -94,7 +97,7 @@ export function useDataTable<T extends RowData>({
     columns: selectable ? [selectionColumn<T>(), ...columns] : columns,
     getRowId: getRowId ? (row: T) => getRowId(row) : undefined,
     enableRowSelection: selectable,
-    initialState: { pagination: { pageIndex: 0, pageSize } },
+    initialState: { pagination: { pageIndex: 0, pageSize }, columnVisibility: Object.fromEntries((hidden ?? []).map((id) => [id, false])) },
   });
 }
 

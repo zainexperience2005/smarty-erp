@@ -4,6 +4,12 @@ import type { Doc, ErpData } from "./types";
 export const fmt = (n: number | null | undefined) =>
   Number((n || 0) / 100).toLocaleString("en-PK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const money = (n: number | null | undefined) => "PKR " + fmt(n);
+const MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "2026-11-05" → "05 Nov 2026" (fixed month names: some locales print "Sept"). */
+export const shortDate = (iso: string | null | undefined) => {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return iso ?? "";
+  return `${iso.slice(8, 10)} ${MONTH_ABBR[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+};
 export const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
 
 export const PARENTS: Record<string, string[]> = {

@@ -9,7 +9,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { postAction } from "../lib/api";
-import { csvCell, download, labelType, outstanding, partyName, POSTABLE, STATUSES, today } from "../lib/format";
+import { csvCell, download, labelType, outstanding, partyName, POSTABLE, shortDate, STATUSES, today } from "../lib/format";
 import { EDITABLE, NEXT_STEP } from "../lib/txn";
 import type { Doc, ErpData } from "../lib/types";
 import { useErpActions } from "../actions";
@@ -49,14 +49,14 @@ export async function exportCsv(name: string, head: string[], rows: (string | nu
   download(name, [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\n"), "text/csv");
 }
 
-type Row = { id: string; date: string; type: string; number: string; party: string; memo: string; amount: number; open: number | null; currency: string; status: string; doc: Doc };
+type Row = { id: string; date: string; due: string | null; type: string; number: string; party: string; memo: string; amount: number; open: number | null; currency: string; status: string; doc: Doc };
 
 /** The row's main action (QBO "Action" column): pay, receive, continue the cycle, or view. */
 function useRowAction() {
   const { view, create } = useErpActions();
-  return (S: ErpData, d: Doc): { label: string; run: () => void } => {
-    if (d.type === "Bill" && d.status === "Posted" && outstanding(S, d) > 0) return { label: "Make payment", run: () => create("Payment", d.id) };
-    if (d.type === "Invoice" && d.status === "Posted" && outstanding(S, d) > 0) return { label: "Receive payment", run: () => create("Receipt", d.id) };
+  return (S: ErpData, d: Doc): { label: string; run: () => void; pay?: boolean } => {
+    if (d.type === "Bill" && d.status === "Posted" && outstanding(S, d) > 0) return { label: "Make payment", pay: true, run: () => create("Payment", d.id) };
+    if (d.type === "Invoice" && d.status === "Posted" && outstanding(S, d) > 0) return { label: "Receive payment", pay: true, run: () => create("Receipt", d.id) };
     const next = NEXT_STEP[d.type];
     if (next && d.status === "Approved" && !["Bill", "Invoice"].includes(d.type)) {
       const source = d.type === "Delivery" ? d.data.related : d.id;
@@ -73,7 +73,7 @@ function RowActions({ S, d }: { S: ErpData; d: Doc }) {
   const owner = S.currentUser?.isOwner === true;
   return (
     <ButtonGroup onClick={(e) => e.stopPropagation()} className="justify-end">
-      <Button variant="ghost" size="sm" className="text-brand-dark" onClick={main.run}>
+      <Button variant={main.pay ? "default" : "ghost"} size="sm" className={main.pay ? "h-7 rounded-md px-2.5 text-xs" : "text-brand-dark"} onClick={main.run}>
         {main.label}
       </Button>
       <DropdownMenu>
@@ -155,6 +155,7 @@ export function TxnList(p: TxnListProps) {
       .map((d) => ({
         id: d.id,
         date: d.date,
+        due: ["Bill", "Invoice"].includes(d.type) ? (d.data.due ?? d.date) : null,
         type: labelType(d.type),
         number: d.number,
         party: partyName(S, d.party),
@@ -170,17 +171,27 @@ export function TxnList(p: TxnListProps) {
   const columns = useMemo(() => {
     const col = kitColumns<Row>();
     const list: KitColumn<Row>[] = [
-      col.accessor("date", { header: "Date", sortFn: "text", meta: { label: "Date", className: "w-28" } }),
-      col.accessor("type", { header: "Type", meta: { label: "Type" } }),
+      col.accessor("date", { header: "Date", sortFn: "text", meta: { label: "Date", className: "w-28 whitespace-nowrap" }, cell: (c) => shortDate(c.getValue()) }),
+      ...(p.types.length > 1 ? [col.accessor("type", { header: "Type", meta: { label: "Type" } })] : []),
       col.accessor("number", { header: "No.", sortFn: "alphanumeric", meta: { label: "No." }, cell: (c) => <span className="font-mono text-[13px] font-medium text-primary">{c.getValue()}</span> }),
     ];
     if (!p.party) list.push(col.accessor("party", { header: p.partyLabel ?? "Payee", meta: { label: p.partyLabel ?? "Payee" } }));
     list.push(
-      col.accessor("memo", { header: "Memo", enableSorting: false, meta: { label: "Memo", className: "max-w-64 truncate" } }),
+      col.accessor("memo", { header: "Memo", enableSorting: false, meta: { label: "Memo", className: "max-w-40 truncate" } }),
       col.accessor("amount", { header: "Amount", sortFn: "basic", meta: { align: "right", label: "Amount" }, cell: (c) => <MoneyCell minor={c.getValue()} currency={c.row.original.currency} /> }),
     );
     if (p.balances)
       list.push(
+        col.accessor("due", {
+          header: "Due date",
+          sortFn: "text",
+          meta: { label: "Due date", className: "whitespace-nowrap" },
+          cell: (c) => {
+            const due = c.getValue();
+            if (!due) return <span className="text-muted-foreground">—</span>;
+            return <span className={c.row.original.status === "Overdue" ? "font-medium text-destructive" : undefined}>{shortDate(due)}</span>;
+          },
+        }),
         col.accessor("open", {
           header: "Open balance",
           sortFn: "basic",
@@ -190,12 +201,18 @@ export function TxnList(p: TxnListProps) {
       );
     list.push(
       col.accessor("status", { header: "Status", meta: { label: "Status" }, cell: (c) => <StatusBadge status={c.getValue()} /> }),
-      col.display({ id: "action", header: () => <span className="block text-right">Action</span>, enableHiding: false, meta: { align: "right" }, cell: (c) => <RowActions S={S} d={c.row.original.doc} /> }),
+      col.display({
+        id: "action",
+        header: () => <span className="block text-right">Action</span>,
+        enableHiding: false,
+        // Pinned to the right edge, so pay / receive stay in reach when a wide list scrolls sideways.
+        meta: { align: "right", className: "sticky right-0 z-[1] bg-card shadow-[-10px_0_10px_-10px_rgb(15_23_42/0.18)] [th&]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]" }, cell: (c) => <RowActions S={S} d={c.row.original.doc} /> }),
     );
     return list;
-  }, [S, p.balances, p.party, p.partyLabel]);
+  }, [S, p.balances, p.party, p.partyLabel, p.types.length]);
 
-  const table = useDataTable({ data: rows, columns, getRowId: (r) => r.id, pageSize: 50, selectable: true });
+  // Bill and invoice lists add Due date and Open balance; the memo moves to column settings so Action stays in view.
+  const table = useDataTable({ data: rows, columns, getRowId: (r) => r.id, pageSize: 50, selectable: true, hidden: p.balances ? (p.types.length > 1 ? ["memo", "due"] : ["memo"]) : undefined });
   const statuses = p.balances ? [...STATUSES, "Open", "Partially paid", "Overdue", "Paid"] : STATUSES;
   const partyOptions = S.parties.filter((x) => S.documents.some((d) => d.party === x.id && p.types.includes(d.type)));
   const activeFilters = (status !== "all" ? 1 : 0) + (party !== "all" ? 1 : 0);
@@ -204,8 +221,8 @@ export function TxnList(p: TxnListProps) {
   const csv = () =>
     exportCsv(
       p.csvName ?? `crossy-${p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`,
-      ["Date", "Type", "No.", p.partyLabel ?? "Payee", "Memo", "Currency", "Amount", ...(p.balances ? ["Open balance"] : []), "Status"],
-      rows.map((r) => [r.date, r.type, r.number, r.party, r.memo, r.currency, (r.amount / 100).toFixed(2), ...(p.balances ? [r.open === null ? "" : (r.open / 100).toFixed(2)] : []), r.status]),
+      ["Date", "Type", "No.", p.partyLabel ?? "Payee", "Memo", "Currency", "Amount", ...(p.balances ? ["Due date", "Open balance"] : []), "Status"],
+      rows.map((r) => [r.date, r.type, r.number, r.party, r.memo, r.currency, (r.amount / 100).toFixed(2), ...(p.balances ? [r.due ?? "", r.open === null ? "" : (r.open / 100).toFixed(2)] : []), r.status]),
     );
 
   const body = (
