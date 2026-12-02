@@ -73,7 +73,7 @@ export function CompanySwitcher({ fallbackName }: { fallbackName?: string }) {
     );
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex h-11 max-w-[52vw] items-center gap-2.5 rounded-xl border bg-card py-1.5 pr-2.5 pl-1.5 text-left shadow-xs outline-none transition-colors hover:border-primary/30 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring sm:max-w-80">
+      <DropdownMenuTrigger className="flex h-11 max-w-[44vw] items-center gap-2.5 rounded-xl border bg-card py-1.5 pr-2.5 pl-1.5 text-left shadow-xs outline-none transition-colors hover:border-primary/30 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring sm:max-w-80">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-brand-teal text-[11px] font-bold text-white">{initialsOf(name)}</span>
         <span className="truncate text-sm font-semibold">{name}</span>
         {data?.role && <span className="hidden shrink-0 rounded-md bg-accent px-1.5 py-0.5 text-[11px] font-semibold text-accent-foreground sm:inline">{ROLE_NAME[data.role]}</span>}

@@ -73,15 +73,15 @@ export function TopBar({ core }: { core?: Core }) {
       </CreateMenu>
 
       <div className="flex items-center gap-0.5">
-        <button type="button" className={iconBtn} onClick={() => showTasks()} aria-label="Open Tasks" title="Tasks"><ListChecks className="size-[18px]" aria-hidden /></button>
-        <button type="button" className={iconBtn} onClick={() => assistant.open()} aria-label="Open Smarty Assistant" title="Smarty Assistant">
+        <button type="button" className={iconBtn + " max-sm:hidden"} onClick={() => showTasks()} aria-label="Open Tasks" title="Tasks"><ListChecks className="size-[18px]" aria-hidden /></button>
+        <button type="button" className={iconBtn + " max-sm:hidden"} onClick={() => assistant.open()} aria-label="Open Smarty Assistant" title="Smarty Assistant">
           <Sparkles className="size-[18px]" aria-hidden />
         </button>
-        <button type="button" className={iconBtn} onClick={() => dialog("Using Smarty ERP", <HelpGuide />)} aria-label="Help">
+        <button type="button" className={iconBtn + " max-sm:hidden"} onClick={() => dialog("Using Smarty ERP", <HelpGuide />)} aria-label="Help">
           <CircleHelp className="size-[18px]" aria-hidden />
         </button>
         <NotificationBell buttonClassName={iconBtn} />
-        <SettingsMenu className={iconBtn + " hidden sm:inline-flex"} isOwner={me?.isOwner === true} />
+        <SettingsMenu className={iconBtn + " max-sm:hidden"} isOwner={me?.isOwner === true} />
         {me ? (
         <DropdownMenu>
             <DropdownMenuTrigger
@@ -99,6 +99,13 @@ export function TopBar({ core }: { core?: Core }) {
                 </DropdownMenuLabel>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
+              {/* On phones the Tasks and Help icons live here, so the top bar fits 390 px. */}
+              <DropdownMenuItem className="sm:hidden" onClick={() => showTasks()}>
+                <ListChecks aria-hidden /> Tasks
+              </DropdownMenuItem>
+              <DropdownMenuItem className="sm:hidden" onClick={() => dialog("Using Smarty ERP", <HelpGuide />)}>
+                <CircleHelp aria-hidden /> Help
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => router.push("/app/settings/company")}>
                 <Settings aria-hidden /> Account and settings
               </DropdownMenuItem>
