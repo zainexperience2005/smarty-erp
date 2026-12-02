@@ -25,6 +25,7 @@ const TONE: Record<string, string> = {
   "Locked · too many wrong codes": BAD,
   Inactive: NONE,
   Completed: GOOD,
+  Current: GOOD,
   Blocked: BAD,
   Error: BAD,
   "Over budget": WAIT,
